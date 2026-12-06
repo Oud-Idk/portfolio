@@ -24,7 +24,8 @@
     "NEXT_PUBLIC_SANITY_PROJECT_ID": "ehh9syb7",
     "NEXT_PUBLIC_SANITY_DATASET": "production",
     "NEXT_PUBLIC_SANITY_API_VERSION": "2024-01-01",
-    "NEXT_PUBLIC_SITE_URL": "https://oud-idk.dev"
+    "NEXT_PUBLIC_SITE_URL": "https://oud-idk.dev",
+    "RESEND_SEGMENT_ID": "8d8a206e-ab61-486a-aa88-f3144314c9b4"
   },
   "r2_buckets": [
     {
