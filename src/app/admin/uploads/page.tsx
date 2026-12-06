@@ -7,8 +7,8 @@ import { UploadPanel } from "@/components/UploadPanel";
 import { buttonVariants } from "@/components/ui/button";
 import { ACCESS_JWT_HEADER, verifyAccessToken } from "@/lib/cloudflare-access";
 
-// Access has to be checked per request, not at build time — the Docker image is
-// built with no tunnel in front of it and is proxied at runtime.
+// Access has to be checked per request, not at build time — the Worker is built
+// with no Access in front of it and only sees a signed header at runtime.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {

@@ -16,6 +16,16 @@
 # next.js
 /.next/
 
+# cloudflare workers
+/.open-next/
+/.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.sanity/
+studio/.sanity/
+studio/dist/
+
 # local perf/screenshot scratch output from scripts/
 /.smoke/
 /out/
@@ -54,3 +64,4 @@ next-env.d.ts
 packages/*/node_modules/
 packages/*/dist/
 packages/*/*.tsbuildinfo
+studio/node_modules/

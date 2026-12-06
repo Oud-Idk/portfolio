@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     // Used to resolve relative OG/image URLs into absolute ones, which social
-    // scrapers require. Set to your public origin (matches the tunnel hostname).
+    // scrapers require. Set to the public origin the Worker is served from.
     metadataBase: new URL(
         process.env.NEXT_PUBLIC_SITE_URL ?? "https://oud-idk.dev",
     ),
@@ -53,7 +53,7 @@ interface RootLayoutProps {
     children: ReactNode;
 }
 
-const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+const cfAnalyticsToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
 
 export default function RootLayout({ children }: RootLayoutProps) {
     return (
@@ -68,12 +68,16 @@ export default function RootLayout({ children }: RootLayoutProps) {
         >
             {children}
         </ThemeProvider>
-        {umamiWebsiteId && (
+        {/*
+         * Cloudflare Web Analytics. If the zone has automatic injection
+         * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
+         * aren't counted twice.
+         */}
+        {cfAnalyticsToken && (
             <Script
-                src="/a/x.js"
-                data-website-id={umamiWebsiteId}
-                data-do-not-track="true"
-                data-performance="true"
+                id="cf-web-analytics"
+                src="https://static.cloudflareinsights.com/beacon.min.js"
+                data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
                 strategy="afterInteractive"
             />
         )}

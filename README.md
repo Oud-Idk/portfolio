@@ -1,26 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio
+
+Personal site for Dayton Glenn Japaryo: Next.js App Router, Sanity CMS,
+Tailwind, Resend, and Cloudflare R2.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cloudflare Workers
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The public site runs on Cloudflare Workers through
+[`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). Sanity Studio is
+deployed separately, blog search runs client-side, and analytics uses Cloudflare
+Web Analytics.
 
-## Docker (app + Cloudflare Tunnel)
+### One-time Cloudflare resources
+
+```bash
+wrangler login
+wrangler r2 bucket create portfolio-next-cache
+wrangler d1 create portfolio-tag-cache
+```
+
+Copy the D1 `database_id` from the output into `wrangler.jsonc`.
+
+### Environment
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+Fill in the values. `NEXT_PUBLIC_*` values are inlined at build time, so they
+must also be present when you run `pnpm cf:build` (use `.env.local` locally or
+repository variables in CI). They are also read at runtime, so set
+`NEXT_PUBLIC_SANITY_PROJECT_ID` (and any other value not already in
+`wrangler.jsonc`) as a Worker secret or var. Everything else is read at runtime.
+
+Set production secrets with `wrangler secret put <NAME>`; the full list is in
+`.dev.vars.example`. Non-secret values live in `wrangler.jsonc`.
+
+### Build and preview locally
+
+```bash
+pnpm cf:build
+pnpm cf:preview
+```
+
+`cf:preview` runs the real `workerd` runtime with local R2/D1/Durable Object
+bindings, not `next start`.
+
+### Deploy
+
+```bash
+pnpm cf:build
+pnpm cf:deploy
+```
+
+The first deploy goes to `portfolio.<subdomain>.workers.dev`. Add a custom
+domain in the Cloudflare dashboard (or a `routes` entry in `wrangler.jsonc`)
+when you're ready to switch DNS.
+
+### Free-plan notes
+
+Workers Free includes 100,000 requests/day, 10 ms CPU per request, and a 64 MiB
+uncompressed bundle limit. Static assets don't consume requests. The current
+Worker uploads at roughly 20 MiB, so bundle size is fine. If ISR/SSR CPU exceeds
+10 ms under load, move to Workers Paid ($5/mo) or enable cache interception.
+
+### Sanity Studio
+
+The Studio is no longer bundled into the Worker. Deploy it separately:
+
+```bash
+cd studio
+SANITY_STUDIO_PROJECT_ID=... SANITY_STUDIO_DATASET=production \
+SANITY_STUDIO_HOST=oud-idk pnpm run deploy
+```
+
+The Studio is then served from `https://<host>.sanity.studio`. Uploads stay at
+the main site's `/admin/uploads` page.
+
+### Analytics
+
+Cloudflare Web Analytics loads from `src/app/layout.tsx` when
+`NEXT_PUBLIC_CF_ANALYTICS_TOKEN` is set. If the zone already injects the beacon
+automatically, leave the token empty to avoid double-counting. The self-hosted
+Umami service is no longer used.
+
+### Search
+
+The blog search box filters the posts already fetched from Sanity in the
+browser. There is no Meilisearch service or indexing job.
+
+## Legacy: Docker (app + Cloudflare Tunnel)
+
+> This describes the old self-hosted stack. It is kept for rollback until the
+> Workers deployment is stable.
 
 Runs the production build in a container and exposes it over a Cloudflare Tunnel
 without opening any port on your router.
@@ -52,7 +132,10 @@ Notes:
   `SANITY_API_TOKEN` is server-only and is injected at runtime from `.env`.
 - Add `--env-file .env.local` to any `docker compose` command to use that file's values.
 
-## Analytics (Umami)
+## Legacy: Analytics (Umami)
+
+> Not used by the Workers deployment; see **Analytics** above. This section
+> documents the old self-hosted stack only.
 
 The compose stack includes [Umami](https://umami.is) (cookieless, self-hosted)
 plus its PostgreSQL database. The dashboard is **not** exposed through the
@@ -75,7 +158,10 @@ never talk to a separate analytics host. Visitor country works out of the box
 via Cloudflare headers; for region/city data, enable **Rules → Settings →
 Managed Transforms → Add visitor location headers** in the Cloudflare dashboard.
 
-## Blog Search (MeiliSearch)
+## Legacy: Blog Search (MeiliSearch)
+
+> Replaced by client-side search over Sanity posts. This section documents the
+> old self-hosted stack only.
 
 The blog index page has a search box backed by [MeiliSearch](https://www.meilisearch.com/).
 
@@ -114,13 +200,12 @@ sent from the Sanity publish webhook (`src/app/api/webhooks/publish`).
 Videos, images, and arbitrary private files live in S3-compatible object
 storage (written for Cloudflare R2; any S3-compatible endpoint works).
 
-- **Surfaces.** `/admin/uploads` (standalone page) and an **Uploads** panel in
-  the Studio (`/studio`). Both upload straight from the browser to storage over
-  a presigned URL, so the file never passes through this server.
-- **Auth.** There are no user accounts and no upload secret. Both surfaces sit
-  behind **Cloudflare Access**, and `/api/uploads/*` refuses anything without a
-  token Access signed. Nothing is stored in the browser, so there is no shared
-  credential to leak or rotate. It fails closed: with Access unconfigured,
+- **Surface.** `/admin/uploads`. Uploads go straight from the browser to storage
+  over a presigned URL, so the file never passes through the Worker.
+- **Auth.** There are no user accounts and no upload secret. The page and
+  `/api/uploads/*` sit behind **Cloudflare Access**, and the API refuses anything
+  without a token Access signed. Nothing is stored in the browser, so there is no
+  shared credential to leak or rotate. It fails closed: with Access unconfigured,
   `/admin/uploads` 404s and `/api/uploads/*` returns 503.
 - **Two scopes.** `media/…` objects are public, immutable, and cached for a year
   — these are what you embed in a post. `files/…` objects have no public URL and
@@ -172,9 +257,9 @@ Cloudflare Access setup:
 
 1. In Zero Trust → Access → Applications, add a **Self-hosted** application for
    your tunnel hostname.
-2. Create one application per protected path — `/admin`, `/api/uploads` and
-   `/studio` — each with an Allow policy for your email. An application has a
-   single path, which is why the audiences are a list.
+2. Create one application per protected path — `/admin` and `/api/uploads` —
+   each with an Allow policy for your email. An application has a single path,
+   which is why the audiences are a list.
 3. Set `CF_ACCESS_TEAM_DOMAIN` to your team domain
    (`https://<team>.cloudflareaccess.com`) and `CF_ACCESS_AUD` to those
    applications' Audience tags, comma-separated.
@@ -189,9 +274,11 @@ For scripted uploads (curl, CI), create an Access **service token** and send it
 as `CF-Access-Client-Id` / `CF-Access-Client-Secret`; the app verifies the token
 Access mints from it like any other.
 
-Local development has no tunnel, so set `CF_ACCESS_DEV_BYPASS=1`. That is
-deliberately doubly guarded: it is ignored unless `NODE_ENV` is not
-`production`, so a stray variable in a deployed image cannot open uploads.
+For `pnpm dev` (plain Node), set `CF_ACCESS_DEV_BYPASS=1`. That is deliberately
+doubly guarded: it is ignored unless `NODE_ENV` is not `production`, so a stray
+variable in a deployed Worker cannot open uploads. `pnpm cf:preview` runs a
+production build, where the bypass is ignored — test uploads with a real Access
+session or a staging hostname instead.
 
 Notes:
 
@@ -208,15 +295,6 @@ Notes:
 
 ## Learn More
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Next.js Documentation](https://nextjs.org/docs)
+- [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare)
+- [Sanity Studio deployment](https://www.sanity.io/docs/studio/deployment)

@@ -22,8 +22,8 @@ import {
     uploadFile,
     useUploadSession,
     type UploadSession,
-} from "@/lib/upload-client";
-import type { UploadScope, UploadedFile } from "@/lib/upload-types";
+} from "../lib/upload-client";
+import type { UploadScope, UploadedFile } from "../lib/upload-types";
 
 type ItemStatus = "uploading" | "done" | "error";
 type ScopeMode = "auto" | UploadScope;
@@ -43,6 +43,10 @@ interface Item {
  * "Uploads" panel inside the Studio, so a file can be pushed and its markdown
  * copied without leaving the content editor. Same HTTP contract as the web
  * uploader (`src/components/UploadPanel.tsx`); this is the @sanity/ui shell.
+ *
+ * Not registered in `sanity.config.ts` while the Studio is hosted separately:
+ * the upload client uses relative `/api/uploads/*` URLs, which would point at
+ * the Studio's own origin. Use the main site's `/admin/uploads` page instead.
  *
  * No credential is held here: Cloudflare Access identifies the caller to the
  * API, and the browser never sees a secret.
