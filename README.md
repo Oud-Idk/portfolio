@@ -76,9 +76,10 @@ put` instead, in parallel.
 `cf:deploy` calls `wrangler deploy` with `OPEN_NEXT_DEPLOY=true`; without it the
 OpenNext Wrangler integration re-runs the populate step that we just replaced.
 
-The first deploy goes to `portfolio.<subdomain>.workers.dev`. Add a custom
-domain in the Cloudflare dashboard (or a `routes` entry in `wrangler.jsonc`)
-when you're ready to switch DNS.
+The first deploy goes to `portfolio.<subdomain>.workers.dev`; production is
+served from `https://oud-idk.dev` through a custom domain attached in the
+Cloudflare dashboard (or a `routes` entry in `wrangler.jsonc`). Pushing to `main`
+deploys through `.github/workflows/deploy.yml`.
 
 ### Free-plan notes
 
@@ -111,93 +112,12 @@ the main site's `/admin/uploads` page.
 
 Cloudflare Web Analytics loads from `src/app/layout.tsx` when
 `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` is set. If the zone already injects the beacon
-automatically, leave the token empty to avoid double-counting. The self-hosted
-Umami service is no longer used.
+automatically, leave the token empty to avoid double-counting.
 
 ### Search
 
 The blog search box filters the posts already fetched from Sanity in the
-browser. There is no Meilisearch service or indexing job.
-
-## Legacy: Docker (app + Cloudflare Tunnel)
-
-> This describes the old self-hosted stack. It is kept for rollback until the
-> Workers deployment is stable.
-
-Runs the production build in a container and exposes it over a Cloudflare Tunnel
-without opening any port on your router.
-
-```bash
-cp .env.docker.example .env   # fill in the Sanity values
-docker compose up --build
-```
-
-Get the public URL:
-
-```bash
-docker compose logs -f cloudflared | grep -o 'https://[-a-z0-9]*\.trycloudflare\.com'
-```
-
-Notes:
-
-- **Quick Tunnel vs Named Tunnel.** The default `command` starts a Quick Tunnel:
-  no Cloudflare account needed, but Cloudflare assigns a random `*.trycloudflare.com`
-  hostname that changes on every restart. For a stable hostname, create a tunnel in
-  the Cloudflare dashboard, set `CLOUDFLARE_TUNNEL_TOKEN` in `.env`, and uncomment the
-  `command` / `environment` lines in `docker-compose.yml`. The dashboard's public
-  hostname must point at `http://web:3000`.
-- **Ports.** The container always listens on `3000` internally; only the host side is
-  remapped, to `127.0.0.1:8080`, so it won't clash with a server already using 3000.
-  Swap the left side of the mapping to publish on the LAN.
-- **`NEXT_PUBLIC_*` must be set at build time.** Next.js inlines them into the client
-  bundle, so changing them needs `docker compose build`, not just a restart.
-  `SANITY_API_TOKEN` is server-only and is injected at runtime from `.env`.
-- Add `--env-file .env.local` to any `docker compose` command to use that file's values.
-
-## Legacy: Analytics (Umami)
-
-> Not used by the Workers deployment; see **Analytics** above. This section
-> documents the old self-hosted stack only.
-
-The compose stack includes [Umami](https://umami.is) (cookieless, self-hosted)
-plus its PostgreSQL database. The dashboard is **not** exposed through the
-tunnel — it's published loopback-only on `127.0.0.1:${UMAMI_HOST_PORT:-3001}`
-(SSH-tunnel to it on the deploy server).
-
-First-time setup:
-
-1. Set `UMAMI_APP_SECRET` (any random string) and `UMAMI_DB_PASSWORD` in `.env`.
-2. `docker compose up -d umami` and open `http://127.0.0.1:3001`.
-3. Log in with `admin` / `umami` and **change the password immediately**.
-4. Add a website, copy its website ID into `NEXT_PUBLIC_UMAMI_WEBSITE_ID`.
-5. Rebuild the app: `docker compose build web && docker compose up -d`
-   (the ID is a `NEXT_PUBLIC_*` var, so it's inlined at build time — a restart
-   alone won't pick it up). Leave the ID empty to ship without any tracking.
-
-The tracker script and its collection endpoint are proxied through the site's
-own origin via Next.js rewrites (`/a/x.js` and `/a/api/send`), so visitors
-never talk to a separate analytics host. Visitor country works out of the box
-via Cloudflare headers; for region/city data, enable **Rules → Settings →
-Managed Transforms → Add visitor location headers** in the Cloudflare dashboard.
-
-## Legacy: Blog Search (MeiliSearch)
-
-> Replaced by client-side search over Sanity posts. This section documents the
-> old self-hosted stack only.
-
-The blog index page has a search box backed by [MeiliSearch](https://www.meilisearch.com/).
-
-- **Server:** the `docker-compose.yml` stack includes a `meilisearch` service
-  (data in the `meili-data` volume, published loopback-only on port 7700).
-- **Indexing:** run a full sync with `pnpm search:sync` (uses Sanity + MeiliSearch
-  vars from `.env.local`/`.env`).
-- **Keeping in sync:** in Sanity → API → Webhooks, add a webhook for the `post`
-  type (create/update/delete) pointing at
-  `https://<site>/api/webhooks/sanity?secret=$SANITY_WEBHOOK_SECRET`.
-- **Config:** set `MEILI_MASTER_KEY`, `MEILISEARCH_API_KEY` (same value) and
-  `SANITY_WEBHOOK_SECRET` in `.env`; see `.env.docker.example`.
-- **Frontend:** the browser queries `/api/search`, which proxies to MeiliSearch —
-  the master key never leaves the server.
+browser.
 
 ## Newsletter (Resend)
 
@@ -205,7 +125,7 @@ Contact signup lives in `src/app/actions/newsletter.ts`; new-post broadcasts are
 sent from the Sanity publish webhook (`src/app/api/webhooks/publish`).
 
 - **Config:** set `RESEND_API_KEY`, `RESEND_SEGMENT_ID` and
-  `UNSUBSCRIBE_TOKEN_SECRET` in `.env`; see `.env.docker.example`. Generate the
+  `UNSUBSCRIBE_TOKEN_SECRET` in `.env`; see `.dev.vars.example`. Generate the
   last one with `openssl rand -base64 32`.
 - **Unsubscribing:** `/api/unsubscribe` takes a signed, expiring `?token=`
   rather than a contact id or email address, so nobody can unsubscribe a
@@ -241,7 +161,7 @@ storage (written for Cloudflare R2; any S3-compatible endpoint works).
 - **Embedding.** After an upload the UI hands you copy-paste markdown:
   `:::video{src="…"}` for a clip, `![](…)` for an image.
 
-Config (see `.env.docker.example`): `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
+Config (see `.dev.vars.example`): `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`,
 `S3_PRIVATE_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`,
 `S3_PUBLIC_BASE_URL`, `FILE_LINK_SECRET` (`openssl rand -base64 32`, server-side
 only — it signs private links), and `CF_ACCESS_TEAM_DOMAIN` / `CF_ACCESS_AUD`.
@@ -282,7 +202,7 @@ Add `http://localhost:3000` to `AllowedOrigins` while developing.
 Cloudflare Access setup:
 
 1. In Zero Trust → Access → Applications, add a **Self-hosted** application for
-   your tunnel hostname.
+   the site's hostname (`oud-idk.dev` and/or the `workers.dev` one).
 2. Create one application per protected path — `/admin` and `/api/uploads` —
    each with an Allow policy for your email. An application has a single path,
    which is why the audiences are a list.
