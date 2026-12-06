@@ -308,6 +308,13 @@ session or a staging hostname instead.
 
 Notes:
 
+- **Bucket CORS is required.** The browser uploads straight to R2, so each bucket
+  must allow the site origin with the headers the presigned `PUT` signs
+  (`content-type`, and `cache-control` or `content-disposition`). With no matching
+  rule the preflight fails and the upload dies as a CORS/403 error before any
+  signature is checked. Set it with:
+  `wrangler r2 bucket cors set <bucket> --file cors.json`, where the file is
+  `{"rules":[{"allowed":{"origins":["https://oud-idk.dev"],"methods":["GET","HEAD","PUT"],"headers":["content-type","cache-control","content-disposition"]},"maxAgeSeconds":3600}]}`.
 - **Limits.** 200 MB for media, 100 MB for other files. The declared length is
   signed into the presigned `PUT`, so a body of any other size is rejected by
   storage with `SignatureDoesNotMatch` — the cap is enforced, not advisory.
