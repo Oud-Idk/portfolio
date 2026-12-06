@@ -119,6 +119,14 @@ automatically, leave the token empty to avoid double-counting.
 The blog search box filters the posts already fetched from Sanity in the
 browser.
 
+### Rate limiting
+
+The public forms (contact, newsletter signup, unsubscribe request) are limited
+per IP and per form by the Workers Rate Limiting binding (`FORM_RATE_LIMITER` in
+`wrangler.jsonc`, 5 requests/minute). Counters are approximate and local to each
+Cloudflare location, and `src/lib/rate-limit.ts` fails open when the binding is
+absent (local `next dev`). A strict global limit would need a Durable Object.
+
 ## Newsletter (Resend)
 
 Contact signup lives in `src/app/actions/newsletter.ts`; new-post broadcasts are

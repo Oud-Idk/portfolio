@@ -17,16 +17,23 @@ import { cn } from "cn";
 
 export function ContactForm({className}: {className?: string}) {
     const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         setStatus("loading");
+        setErrorMessage(null);
 
         const formData = new FormData(e.currentTarget);
 
         try {
-            await sendContactEmail(formData);
-            setStatus("success");
+            const result = await sendContactEmail(formData);
+            if ("error" in result && result.error) {
+                setErrorMessage(result.error);
+                setStatus("error");
+            } else {
+                setStatus("success");
+            }
         } catch {
             setStatus("error");
         }
@@ -99,7 +106,7 @@ export function ContactForm({className}: {className?: string}) {
 
                     {status === "error" && (
                         <p className="text-xs font-medium text-destructive">
-                            Something went wrong sending your message. Please try again!
+                            {errorMessage ?? "Something went wrong sending your message. Please try again!"}
                         </p>
                     )}
 

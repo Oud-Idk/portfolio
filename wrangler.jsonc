@@ -59,5 +59,18 @@
       "database_name": "portfolio-tag-cache",
       "database_id": "4e8a3696-c008-475c-964b-515d91144131"
     }
+  ],
+  // Shared counters for the public forms (contact, newsletter, unsubscribe).
+  // Approximate and per Cloudflare location, which is enough to stop hammering;
+  // a strict global limit would need a Durable Object.
+  "ratelimits": [
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "7351",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
   ]
 }
