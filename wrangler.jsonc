@@ -15,7 +15,7 @@
   // on the server. Set them in the build environment and as Worker vars.
   "vars": {
     "CF_ACCESS_TEAM_DOMAIN": "https://oud-idk.cloudflareaccess.com",
-    "CF_ACCESS_AUD": "406de97c48d4f539df70ae93cbb9d0351c2865d3879df5df5fd3da6ea7c59533",
+    "CF_ACCESS_AUD": "a84f752e3f9f43a33520ec1cf3b7a8e2341b922d8f6c2f65a6dc17866d183588,406de97c48d4f539df70ae93cbb9d0351c2865d3879df5df5fd3da6ea7c59533",
     "S3_ENDPOINT": "https://10586caf9fa91d59ace456721068631a.r2.cloudflarestorage.com",
     "S3_REGION": "auto",
     "S3_BUCKET": "oud-idk",
