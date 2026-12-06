@@ -14,6 +14,11 @@
   // `NEXT_PUBLIC_*` values are inlined at build time and also read at runtime
   // on the server. Set them in the build environment and as Worker vars.
   "vars": {
+    "S3_ENDPOINT": "https://10586caf9fa91d59ace456721068631a.r2.cloudflarestorage.com",
+    "S3_REGION": "auto",
+    "S3_BUCKET": "oud-idk",
+    "S3_PRIVATE_BUCKET": "oud-idk-private",
+    "S3_PUBLIC_BASE_URL": "https://storage.oud-idk.dev",
     "NEXT_PUBLIC_SANITY_PROJECT_ID": "ehh9syb7",
     "NEXT_PUBLIC_SANITY_DATASET": "production",
     "NEXT_PUBLIC_SANITY_API_VERSION": "2024-01-01",

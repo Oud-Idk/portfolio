@@ -223,7 +223,9 @@ Videos, images, and arbitrary private files live in S3-compatible object
 storage (written for Cloudflare R2; any S3-compatible endpoint works).
 
 - **Surface.** `/admin/uploads`. Uploads go straight from the browser to storage
-  over a presigned URL, so the file never passes through the Worker.
+  over a presigned URL, so the file never passes through the Worker. Presigning
+  uses [`aws4fetch`](https://github.com/mhart/aws4fetch), not the AWS SDK, so
+  the Worker stays small and only needs Web Crypto.
 - **Auth.** There are no user accounts and no upload secret. The page and
   `/api/uploads/*` sit behind **Cloudflare Access**, and the API refuses anything
   without a token Access signed. Nothing is stored in the browser, so there is no
@@ -258,8 +260,10 @@ R2 setup:
    `S3_PRIVATE_BUCKET` at it. If you skip this, `files/` objects share the media
    bucket and are only protected by unguessable keys — not actually private.
 3. Create an R2 API token with Object Read & Write for the bucket(s). Use it as
-   `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`, and set `S3_ENDPOINT` to
-   `https://<account-id>.r2.cloudflarestorage.com` (`S3_REGION` stays `auto`).
+   `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY`, and set `S3_ENDPOINT` to the
+   account origin, `https://<account-id>.r2.cloudflarestorage.com` — no bucket
+   path; the bucket comes from `S3_BUCKET` / `S3_PRIVATE_BUCKET`. `S3_REGION`
+   stays `auto`.
 4. Allow browser uploads from your origin with CORS on **both** buckets:
 
 ```json

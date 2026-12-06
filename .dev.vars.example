@@ -26,6 +26,8 @@ RESEND_SEGMENT_ID=
 UNSUBSCRIBE_TOKEN_SECRET=
 
 # Cloudflare R2 (S3-compatible) credentials.
+# S3_ENDPOINT is the account origin only (no bucket path):
+#   https://<account-id>.r2.cloudflarestorage.com
 S3_ENDPOINT=
 S3_REGION=auto
 S3_BUCKET=
