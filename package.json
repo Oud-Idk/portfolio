@@ -12,7 +12,8 @@
     "lint": "eslint",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "pnpm run cf:build && opennextjs-cloudflare preview",
-    "cf:deploy": "pnpm run cf:build && opennextjs-cloudflare deploy",
+    "cf:populate-cache": "node scripts/populate-r2-cache.mjs",
+    "cf:deploy": "pnpm run cf:build && pnpm run cf:populate-cache && OPEN_NEXT_DEPLOY=true wrangler deploy",
     "cf:typegen": "wrangler types"
   },
   "dependencies": {

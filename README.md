@@ -25,9 +25,14 @@ Web Analytics.
 wrangler login
 wrangler r2 bucket create portfolio-next-cache
 wrangler d1 create portfolio-tag-cache
+wrangler d1 execute portfolio-tag-cache --remote \
+  --command "CREATE TABLE IF NOT EXISTS revalidations (tag TEXT NOT NULL, revalidatedAt INTEGER NOT NULL, stale INTEGER, expire INTEGER default NULL, UNIQUE(tag) ON CONFLICT REPLACE);"
 ```
 
-Copy the D1 `database_id` from the output into `wrangler.jsonc`.
+Copy the D1 `database_id` from the `d1 create` output into `wrangler.jsonc`.
+
+`cf:deploy` bypasses `opennextjs-cloudflare deploy`, so create the D1 table
+yourself once (above); the adapter no longer does it for you.
 
 ### Environment
 
@@ -58,8 +63,18 @@ bindings, not `next start`.
 
 ```bash
 pnpm cf:build
+pnpm cf:populate-cache   # upload ISR/SSG cache entries to R2
 pnpm cf:deploy
 ```
+
+`cf:deploy` runs all three steps. The cache-populate step is separate because
+`opennextjs-cloudflare deploy` uploads cache assets through Wrangler's
+remote-bindings proxy, which times out on some networks. `scripts/populate-r2-cache.mjs`
+writes the same keys (`sha256` of each Next cache key) with `wrangler r2 object
+put` instead, in parallel.
+
+`cf:deploy` calls `wrangler deploy` with `OPEN_NEXT_DEPLOY=true`; without it the
+OpenNext Wrangler integration re-runs the populate step that we just replaced.
 
 The first deploy goes to `portfolio.<subdomain>.workers.dev`. Add a custom
 domain in the Cloudflare dashboard (or a `routes` entry in `wrangler.jsonc`)
@@ -69,8 +84,15 @@ when you're ready to switch DNS.
 
 Workers Free includes 100,000 requests/day, 10 ms CPU per request, and a 64 MiB
 uncompressed bundle limit. Static assets don't consume requests. The current
-Worker uploads at roughly 20 MiB, so bundle size is fine. If ISR/SSR CPU exceeds
-10 ms under load, move to Workers Paid ($5/mo) or enable cache interception.
+Worker uploads at roughly 20 MiB, so bundle size is fine.
+
+Real traffic does not fit comfortably in 10 ms: warm ISR cache hits measured
+roughly 12-40 ms CPU, and a page that re-renders in the background measured
+150-600 ms. Cloudflare lets an isolate exceed the limit occasionally, so the
+site does serve on Free, but sustained traffic will eventually be terminated
+with error 1102 (`exceededCpu`). For anything beyond a demo, enable Workers Paid
+($5/mo) and keep the default 30 s CPU limit. With a warm R2 incremental cache,
+most requests are cache hits and only periodic revalidations do the heavy work.
 
 ### Sanity Studio
 

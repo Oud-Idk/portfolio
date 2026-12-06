@@ -116,8 +116,68 @@ import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeExternalLinks from "rehype-external-links";
-import rehypeShiki from "@shikijs/rehype";
+import rehypeShikiFromHighlighter from "@shikijs/rehype/core";
+import { createHighlighterCoreSync } from "shiki/core";
+import { createJavaScriptRegexEngine } from "@shikijs/engine-javascript";
 import type { ShikiTransformer } from "shiki";
+
+import lightPlus from "@shikijs/themes/light-plus";
+import darkPlus from "@shikijs/themes/dark-plus";
+import bash from "@shikijs/langs/bash";
+import c from "@shikijs/langs/c";
+import cpp from "@shikijs/langs/cpp";
+import css from "@shikijs/langs/css";
+import diff from "@shikijs/langs/diff";
+import docker from "@shikijs/langs/docker";
+import go from "@shikijs/langs/go";
+import html from "@shikijs/langs/html";
+import java from "@shikijs/langs/java";
+import javascript from "@shikijs/langs/javascript";
+import json from "@shikijs/langs/json";
+import markdown from "@shikijs/langs/markdown";
+import python from "@shikijs/langs/python";
+import rust from "@shikijs/langs/rust";
+import sql from "@shikijs/langs/sql";
+import toml from "@shikijs/langs/toml";
+import tsx from "@shikijs/langs/tsx";
+import typescript from "@shikijs/langs/typescript";
+import yaml from "@shikijs/langs/yaml";
+
+/**
+ * Cloudflare Workers disallow dynamic WASM compilation, so Shiki's default
+ * Oniguruma engine throws at request time. Build the highlighter synchronously
+ * with the JavaScript RegExp engine instead: no WASM, no cross-request promise
+ * to settle, and only the grammars the blog actually uses are bundled.
+ *
+ * `forgiving` skips grammars that rely on regex features JavaScript cannot
+ * express rather than failing the whole render. Languages not in this list
+ * render as plain text.
+ */
+const highlighter = createHighlighterCoreSync({
+    engine: createJavaScriptRegexEngine({ forgiving: true }),
+    themes: [lightPlus, darkPlus],
+    langs: [
+        bash,
+        c,
+        cpp,
+        css,
+        diff,
+        docker,
+        go,
+        html,
+        java,
+        javascript,
+        json,
+        markdown,
+        python,
+        rust,
+        sql,
+        toml,
+        tsx,
+        typescript,
+        yaml,
+    ],
+});
 
 const languageTransformer: ShikiTransformer = {
     name: "language-badge",
@@ -128,6 +188,20 @@ const languageTransformer: ShikiTransformer = {
         node.properties["data-block"] = "";
     },
 };
+
+const rehypeShiki = () =>
+    // The sync core highlighter has every method the transformer uses; the
+    // bundled `HighlighterGeneric` type only adds language/theme loaders.
+    rehypeShikiFromHighlighter(
+        highlighter as unknown as Parameters<typeof rehypeShikiFromHighlighter>[0],
+        {
+            themes: {
+                light: "light-plus",
+                dark: "dark-plus",
+            },
+            transformers: [languageTransformer],
+        },
+    );
 
 /**
  * react-markdown funnels *every* `code` element through our `code` component
@@ -163,16 +237,7 @@ export function rehypePluginsFor(content: string | undefined | null): PluggableL
         rehypeSlug,
         [rehypeAutolinkHeadings],
         [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
-        [
-            rehypeShiki,
-            {
-                themes: {
-                    light: "light-plus",
-                    dark: "dark-plus",
-                },
-                transformers: [languageTransformer],
-            },
-        ],
+        rehypeShiki,
         rehypeMarkBlockCode,
     ];
 }
