@@ -77,6 +77,14 @@ export default async function Home() {
                             About me
                         </Link>
 
+                        <Link
+                            href="/photography"
+                            prefetch={false}
+                            className={buttonVariants({ variant: "ghost" })}
+                        >
+                            Photography
+                        </Link>
+
                         {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4" }))}
                     </div>
                     <div className="flex items-center gap-1">

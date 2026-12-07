@@ -4,6 +4,7 @@ import { markdownSchema } from "sanity-plugin-markdown";
 
 import { projectType } from "./schemaTypes/projectType";
 import { postType } from "./schemaTypes/postType";
+import { photoType } from "./schemaTypes/photoType";
 
 /**
  * Standalone Studio, deployed with
@@ -21,6 +22,6 @@ export default defineConfig({
     dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
     plugins: [structureTool(), markdownSchema()],
     schema: {
-        types: [projectType, postType],
+        types: [projectType, postType, photoType],
     },
 });
