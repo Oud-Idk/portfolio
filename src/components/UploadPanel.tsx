@@ -155,7 +155,7 @@ export function UploadPanel() {
                             value={scopeMode}
                             disabled={!ready}
                             onChange={(event) => setScopeMode(event.target.value as ScopeMode)}
-                            className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+                            className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-focus-ring disabled:opacity-50"
                         >
                             <option value="auto">
                                 Auto — images &amp; videos public, rest private
@@ -178,7 +178,7 @@ export function UploadPanel() {
                         className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-6 py-10 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                             dragging
                                 ? "border-ring bg-muted text-foreground"
-                                : "border-border text-muted-foreground hover:bg-muted/50"
+                                : "border-input text-muted-foreground hover:bg-muted/50"
                         }`}
                     >
                         <Upload className="size-5" />
@@ -298,7 +298,7 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                         className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
                     >
                         <div
-                            className="h-full bg-primary transition-[width]"
+                            className="h-full bg-link transition-[width]"
                             style={{ width: `${Math.round(item.progress * 100)}%` }}
                         />
                     </div>
