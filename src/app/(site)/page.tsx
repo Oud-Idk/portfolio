@@ -8,7 +8,7 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { MarkdownRenderer } from "@oud-idk/markdown";
 import { TypingQuote } from "@/components/TypingQuote";
 import { ArrowUpRight } from "lucide-react";
-import { SiBluesky, SiGithub, SiInstagram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
+import { SiBluesky, SiGithub, SiInstagram, SiTelegram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
 
 const mainContent = `
 ## Full-Stack Developer
@@ -131,6 +131,16 @@ export default async function Home() {
                             className={buttonVariants({ variant: "outline" })}
                         >
                             <SiBluesky /> <ArrowUpRight/>
+                        </a>
+
+
+                        <a
+                            href="https://t.me/ouded_idk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            <SiTelegram /> <ArrowUpRight/>
                         </a>
                     </div>
                 </section>
