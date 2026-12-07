@@ -9,6 +9,7 @@ import { MarkdownRenderer } from "@oud-idk/markdown";
 import { TypingQuote } from "@/components/TypingQuote";
 import { ArrowUpRight } from "lucide-react";
 import { SiBluesky, SiGithub, SiInstagram, SiTelegram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
+import { cn } from "@/lib/utils";
 
 const mainContent = `
 ## Full-Stack Developer
@@ -61,33 +62,35 @@ export default async function Home() {
 
                     <TypingQuote />
 
-                    <div className="flex items-center gap-4">
-                        <a
-                            href="mailto:dayton@oud-idk.dev"
-                            className={buttonVariants()}
-                        >
-                            Get in touch
-                        </a>
+                    <div className="flex flex-col items-center sm:flex-row sm:items-center sm:w-fit w-full gap-2">
+                        <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:block">
+                            <a
+                                href="mailto:dayton@oud-idk.dev"
+                                className={buttonVariants()}
+                            >
+                                Get in touch
+                            </a>
 
-                        <Link
-                            href="/about"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost" })}
-                        >
-                            About me
-                        </Link>
+                            <Link
+                                href="/about"
+                                prefetch={false}
+                                className={buttonVariants({ variant: "ghost" })}
+                            >
+                                About me
+                            </Link>
 
-                        <Link
-                            href="/photography"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost" })}
-                        >
-                            Photography
-                        </Link>
+                            <Link
+                                href="/photography"
+                                prefetch={false}
+                                className={buttonVariants({ variant: "ghost" })}
+                            >
+                                Photography
+                            </Link>
+                        </div>
 
-                        {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4" }))}
+                        {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4 sm:text-left text-center" }))}
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="grid grid-cols-3 sm:flex items-center gap-1 *:flex-1 w-full sm:w-fit">
                         <a
                             href="https://github.com/Oud-Idk"
                             target="_blank"
