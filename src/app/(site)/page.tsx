@@ -53,7 +53,7 @@ export default async function Home() {
                 bg-size-[16px_16px]
                 mask-[radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"
             />
-            <main className="mx-auto flex max-w-7xl flex-col gap-8">
+            <main className="mx-auto flex flex-col gap-8">
                 <section className="flex flex-col items-start gap-2">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                         Hi, I&apos;m Dayton Glenn Japaryo.
