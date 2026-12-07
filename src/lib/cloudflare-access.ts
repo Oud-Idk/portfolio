@@ -6,11 +6,10 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
  *
  * Cloudflare adds a `Cf-Access-Jwt-Assertion` header to requests that pass an
  * Access policy — but a header is only worth trusting if it is *verified*.
- * Anything able to reach this server directly (the port is bound to loopback,
- * but that still means every other process on the host) could set that header
- * by hand. So we check the signature against Cloudflare's published keys and
- * confirm it was minted for our team and our application. A forged or replayed
- * header fails; the tunnel is still the only way in.
+ * Anything able to reach the Worker directly (a service binding, a preview
+ * hostname, another Worker) could set that header by hand. So we check the
+ * signature against Cloudflare's published keys and confirm it was minted for
+ * our team and our application. A forged or replayed header fails.
  *
  * Fails closed: unconfigured means unauthenticated.
  */
@@ -49,9 +48,9 @@ export function accessLogoutUrl(): string | null {
 }
 
 /**
- * Local development has no tunnel in front of it. Opting out is deliberate and
+ * Local development has no Access in front of it. Opting out is deliberate and
  * doubly guarded: it needs an explicit env var *and* a non-production build, so
- * a stray variable in a deployed image can never open uploads.
+ * a stray variable in a deployed Worker can never open uploads.
  */
 function devBypass(): boolean {
     return process.env.NODE_ENV !== "production" && process.env.CF_ACCESS_DEV_BYPASS === "1";

@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     // Used to resolve relative OG/image URLs into absolute ones, which social
-    // scrapers require. Set to your public origin (matches the tunnel hostname).
+    // scrapers require. Set to the public origin the Worker is served from.
     metadataBase: new URL(
         process.env.NEXT_PUBLIC_SITE_URL ?? "https://oud-idk.dev",
     ),
@@ -53,7 +53,10 @@ interface RootLayoutProps {
     children: ReactNode;
 }
 
-const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+const cfAnalyticsToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN;
+
+/** Runs before first paint; keep storage key and fallback in sync with ThemeProvider. */
+const themeInitScript = `(function(){try{var stored=localStorage.getItem("theme");var dark=stored==="dark"||(stored!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var root=document.documentElement;root.classList.remove("light","dark");root.classList.add(dark?"dark":"light");root.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
 
 export default function RootLayout({ children }: RootLayoutProps) {
     return (
@@ -62,18 +65,23 @@ export default function RootLayout({ children }: RootLayoutProps) {
             suppressHydrationWarning
             className={cn("h-full", "antialiased", geistMono.variable, "font-sans", inter.variable)}
         >
+        <head>
+            <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        </head>
         <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground">
-        <ThemeProvider
-            attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange
-        >
+        <ThemeProvider>
             {children}
         </ThemeProvider>
-        {umamiWebsiteId && (
+        {/*
+         * Cloudflare Web Analytics. If the zone has automatic injection
+         * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
+         * aren't counted twice.
+         */}
+        {cfAnalyticsToken && (
             <Script
-                src="/a/x.js"
-                data-website-id={umamiWebsiteId}
-                data-do-not-track="true"
-                data-performance="true"
+                id="cf-web-analytics"
+                src="https://static.cloudflareinsights.com/beacon.min.js"
+                data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
                 strategy="afterInteractive"
             />
         )}

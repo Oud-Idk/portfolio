@@ -30,3 +30,6 @@ jobs:
 
       - name: Typecheck
         run: pnpm exec tsc --noEmit
+
+      - name: Typecheck Studio
+        run: pnpm --dir studio exec tsc --noEmit

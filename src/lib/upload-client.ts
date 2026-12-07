@@ -10,8 +10,8 @@ import type { PresignResult, UploadedFile, UploadScope } from "./upload-types";
  * module only talks to those over HTTP, so it must stay free of Node imports.
  *
  * There is no credential here. The caller is identified by Cloudflare Access,
- * which attaches a signed token to requests as they pass through the tunnel —
- * the browser holds no secret, only a session cookie it cannot read.
+ * which attaches a signed token to requests as they pass through Access — the
+ * browser holds no secret, only a session cookie it cannot read.
  */
 
 export interface UploadSession {

@@ -82,7 +82,6 @@ export function NewsletterSignup({ className }: { className?: string }) {
                         type="submit"
                         disabled={status === "loading"}
                         className="w-full sm:w-auto self-start"
-                        data-umami-event="subscribe-newsletter"
                     >
                         {status === "loading" ? "Subscribing..." : "Subscribe"}
                     </Button>

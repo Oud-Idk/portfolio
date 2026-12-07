@@ -65,7 +65,6 @@ export default async function Home() {
                         <a
                             href="mailto:dayton@oud-idk.dev"
                             className={buttonVariants()}
-                            data-umami-event="get-in-touch"
                         >
                             Get in touch
                         </a>
@@ -86,7 +85,6 @@ export default async function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
-                            data-umami-event="social-github"
                         >
                             <SiGithub/> <ArrowUpRight/>
                         </a>
@@ -96,7 +94,6 @@ export default async function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
-                            data-umami-event="social-instagram"
                         >
                             <SiInstagram /> <ArrowUpRight/>
                         </a>
@@ -106,7 +103,6 @@ export default async function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
-                            data-umami-event="social-youtube"
                         >
                             <SiYoutube /> <ArrowUpRight/>
                         </a>
@@ -116,7 +112,6 @@ export default async function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
-                            data-umami-event="social-x"
                         >
                             <SiX /> <ArrowUpRight/>
                         </a>
@@ -126,7 +121,6 @@ export default async function Home() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
-                            data-umami-event="social-bluesky"
                         >
                             <SiBluesky /> <ArrowUpRight/>
                         </a>
@@ -144,11 +138,11 @@ export default async function Home() {
                         </div>
 
                         <Link
-                            href="/studio"
+                            href="/admin/uploads"
                             prefetch={false}
                             className={buttonVariants({ variant: "ghost", size: "sm" })}
                         >
-                            CMS Studio <ArrowUpRight/>
+                            Uploads <ArrowUpRight/>
                         </Link>
                     </div>
 

@@ -1,6 +1,4 @@
-import { randomUUID } from "node:crypto";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { AwsClient } from "aws4fetch";
 
 import type { PresignResult, UploadScope } from "./upload-types";
 
@@ -92,26 +90,67 @@ export function bucketFor(scope: UploadScope): string {
     return env("S3_BUCKET");
 }
 
-let cachedClient: S3Client | null = null;
+let cachedClient: AwsClient | null = null;
 
-function s3(): S3Client {
+/**
+ * A single signer is enough: it only holds the credentials and a cache of
+ * derived signing keys. `retries: 0` because this client signs requests, it
+ * never sends them — the browser uploads and R2 serves the downloads.
+ */
+function signer(): AwsClient {
     if (!cachedClient) {
-        cachedClient = new S3Client({
+        cachedClient = new AwsClient({
+            service: "s3",
+            // R2 wants `auto` in the credential scope; other S3 stores can
+            // override it with a real region.
             region: env("S3_REGION") || "auto",
-            endpoint: env("S3_ENDPOINT"),
-            // R2 doesn't serve virtual-hosted-style requests; MinIO doesn't either.
-            forcePathStyle: true,
-            // The SDK's default ("WHEN_SUPPORTED") attaches a body checksum to
-            // PutObject — computed from nothing at presign time, so the browser's
-            // real payload fails it. It also adds query params R2 won't take.
-            requestChecksumCalculation: "WHEN_REQUIRED",
-            credentials: {
-                accessKeyId: env("S3_ACCESS_KEY_ID"),
-                secretAccessKey: env("S3_SECRET_ACCESS_KEY"),
-            },
+            accessKeyId: env("S3_ACCESS_KEY_ID"),
+            secretAccessKey: env("S3_SECRET_ACCESS_KEY"),
+            retries: 0,
         });
     }
     return cachedClient;
+}
+
+/** `origin/bucket/key`, path-style, with each key segment encoded. */
+function objectUrl(bucket: string, key: string): URL {
+    // R2 serves path-style requests from the account endpoint's origin, and the
+    // documented setups do too. Use the origin so a stale endpoint value that
+    // still carries a bucket path cannot produce `…/bucket/bucket/key`.
+    const base = new URL(env("S3_ENDPOINT")).origin;
+    const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+    return new URL(`${base}/${encodeURIComponent(bucket)}/${encodedKey}`);
+}
+
+/**
+ * SigV4 query-string presigning. `signQuery` keeps the credentials out of the
+ * URL but puts the signature in it; `allHeaders` signs every header we pass in,
+ * which is what turns our chosen `Content-Type`/`Cache-Control`/
+ * `Content-Disposition`/`Content-Length` from a suggestion into a requirement.
+ */
+async function presign(input: {
+    method: "GET" | "PUT";
+    bucket: string;
+    key: string;
+    expiresIn: number;
+    headers?: Record<string, string>;
+}): Promise<string> {
+    const url = objectUrl(input.bucket, input.key);
+    url.searchParams.set("X-Amz-Expires", String(input.expiresIn));
+    // S3 and R2 both accept this for presigned requests; being explicit keeps
+    // the canonical query stable across signers.
+    url.searchParams.set("X-Amz-Content-Sha256", "UNSIGNED-PAYLOAD");
+
+    const signed = await signer().sign(url.toString(), {
+        method: input.method,
+        headers: input.headers,
+        aws: {
+            signQuery: true,
+            allHeaders: Boolean(input.headers),
+        },
+    });
+
+    return signed.url.toString();
 }
 
 /** Public URL for a `media` key, or "" when no public base is configured. */
@@ -138,7 +177,7 @@ export function safeFilename(filename: string): string {
 export function buildKey(scope: UploadScope, filename: string): string {
     const now = new Date();
     const month = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
-    const id = randomUUID().replace(/-/g, "").slice(0, 12);
+    const id = crypto.randomUUID().replace(/-/g, "").slice(0, 12);
     return `${scope}/${month}/${id}-${safeFilename(filename)}`;
 }
 
@@ -190,36 +229,31 @@ export async function presignUpload(input: {
         ? input.contentType.split(";")[0].trim().toLowerCase()
         : PRIVATE_CONTENT_TYPE;
 
+    // `Content-Length` is signed but never returned: browsers refuse to let
+    // script set it (it is a forbidden header), and they add the real body
+    // length themselves. Signing our declared length is what enforces MAX_BYTES:
+    // a body of any other size fails SignatureDoesNotMatch, so it is rejected
+    // instead of stored.
+    const signingHeaders: Record<string, string> = {
+        "Content-Type": contentType,
+        "Content-Length": String(input.size),
+    };
     const headers: Record<string, string> = { "Content-Type": contentType };
 
-    // SigV4 signs only `host` by default, leaving every other header a
-    // suggestion the client could drop or change. Forcing these into the
-    // signature makes sending them, unchanged, part of the contract.
-    const signableHeaders = new Set(["content-type", "content-length"]);
     if (media) {
+        signingHeaders["Cache-Control"] = MEDIA_CACHE_CONTROL;
         headers["Cache-Control"] = MEDIA_CACHE_CONTROL;
-        signableHeaders.add("cache-control");
     } else {
+        signingHeaders["Content-Disposition"] = PRIVATE_CONTENT_DISPOSITION;
         headers["Content-Disposition"] = PRIVATE_CONTENT_DISPOSITION;
-        signableHeaders.add("content-disposition");
     }
 
-    const command = new PutObjectCommand({
-        Bucket: bucketFor(input.scope),
-        Key: input.key,
-        ContentType: contentType,
-        // Signing the length is what actually enforces MAX_BYTES: a body whose
-        // Content-Length differs from the number signed here fails
-        // SignatureDoesNotMatch, so an oversized file is rejected, not stored.
-        ContentLength: input.size,
-        ...(media
-            ? { CacheControl: MEDIA_CACHE_CONTROL }
-            : { ContentDisposition: PRIVATE_CONTENT_DISPOSITION }),
-    });
-
-    const uploadUrl = await getSignedUrl(s3(), command, {
+    const uploadUrl = await presign({
+        method: "PUT",
+        bucket: bucketFor(input.scope),
+        key: input.key,
         expiresIn: UPLOAD_TTL_SECONDS,
-        signableHeaders,
+        headers: signingHeaders,
     });
 
     return {
@@ -240,6 +274,10 @@ export async function presignUpload(input: {
  * through this function.
  */
 export async function presignDownload(key: string, scope: UploadScope = "files"): Promise<string> {
-    const command = new GetObjectCommand({ Bucket: bucketFor(scope), Key: key });
-    return getSignedUrl(s3(), command, { expiresIn: DOWNLOAD_TTL_SECONDS });
+    return presign({
+        method: "GET",
+        bucket: bucketFor(scope),
+        key,
+        expiresIn: DOWNLOAD_TTL_SECONDS,
+    });
 }

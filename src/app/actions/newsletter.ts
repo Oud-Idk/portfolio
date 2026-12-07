@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { Resend } from "resend";
 
 import {
@@ -8,6 +7,7 @@ import {
     REQUEST_TOKEN_TTL_SECONDS,
     WELCOME_TOKEN_TTL_SECONDS,
 } from "@/lib/unsubscribe-token";
+import { isRateLimited } from "@/lib/rate-limit";
 
 const getResend = () => new Resend(process.env.RESEND_API_KEY);
 
@@ -15,43 +15,17 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "https://oud-idk.dev";
 
-/**
- * Best-effort in-memory throttle. A single instance, so it resets on deploy and
- * doesn't hold across replicas — enough to stop casual hammering, not a real
- * rate limiter. Swap for a shared store before leaning on it.
- */
-const REQUEST_COOLDOWN_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 5;
-const recentRequests = new Map<string, number[]>();
-
-async function throttleKey(): Promise<string> {
-    const h = await headers();
-    const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
-    return forwarded || h.get("x-real-ip") || "unknown";
-}
-
-async function allowRequest(): Promise<boolean> {
-    const key = await throttleKey();
-    const now = Date.now();
-    const windowStart = now - REQUEST_COOLDOWN_MS;
-    const recent = (recentRequests.get(key) ?? []).filter((t) => t > windowStart);
-
-    if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-        recentRequests.set(key, recent);
-        return false;
-    }
-
-    recent.push(now);
-    recentRequests.set(key, recent);
-    if (recentRequests.size > 10_000) recentRequests.clear();
-    return true;
-}
+const TOO_MANY = "Too many requests. Please try again in a minute.";
 
 export async function subscribeToNewsletter(formData: FormData) {
     const email = (formData.get("email") as string | null)?.trim().toLowerCase();
 
     if (!email || !EMAIL_RE.test(email)) {
         return { error: "Please enter a valid email address." };
+    }
+
+    if (await isRateLimited("newsletter")) {
+        return { error: TOO_MANY };
     }
 
     const segmentId = process.env.RESEND_SEGMENT_ID;
@@ -159,8 +133,8 @@ export async function requestUnsubscribe(formData: FormData) {
         return { error: "Please enter a valid email address." };
     }
 
-    if (!(await allowRequest())) {
-        return { error: "Too many requests. Please try again in a minute." };
+    if (await isRateLimited("unsubscribe")) {
+        return { error: TOO_MANY };
     }
 
     const site = siteUrl();

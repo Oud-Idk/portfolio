@@ -23,7 +23,7 @@ check() {
 }
 
 echo "==> rendering routes"
-for p in / /projects/homework-app /studio; do check "$p" "" ""; done
+for p in / /projects/homework-app /blog; do check "$p" "" ""; done
 
 echo "==> computed-style probe (/): inlined CSS must reach the browser"
 # Write to a file rather than a variable: the document is ~390KB once CSS is

@@ -1,0 +1,87 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": ".open-next/worker.js",
+  // Keep the workers.dev hostname (and its Access app) working alongside the
+  // custom domain. A `routes` entry would otherwise infer this to false.
+  "workers_dev": true,
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  // The dashboard attached this domain by hand; declaring it here keeps every
+  // deploy from having to re-add it. `www` is a zone-level redirect, not a route.
+  "routes": [
+    {
+      "pattern": "oud-idk.dev",
+      "custom_domain": true
+    }
+  ],
+  // `NEXT_PUBLIC_*` values are inlined at build time and also read at runtime
+  // on the server. Set them in the build environment and as Worker vars.
+  "vars": {
+    "CF_ACCESS_TEAM_DOMAIN": "https://oud-idk.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "a84f752e3f9f43a33520ec1cf3b7a8e2341b922d8f6c2f65a6dc17866d183588,406de97c48d4f539df70ae93cbb9d0351c2865d3879df5df5fd3da6ea7c59533",
+    "S3_ENDPOINT": "https://10586caf9fa91d59ace456721068631a.r2.cloudflarestorage.com",
+    "S3_REGION": "auto",
+    "S3_BUCKET": "oud-idk",
+    "S3_PRIVATE_BUCKET": "oud-idk-private",
+    "S3_PUBLIC_BASE_URL": "https://storage.oud-idk.dev",
+    "NEXT_PUBLIC_SANITY_PROJECT_ID": "ehh9syb7",
+    "NEXT_PUBLIC_SANITY_DATASET": "production",
+    "NEXT_PUBLIC_SANITY_API_VERSION": "2024-01-01",
+    "NEXT_PUBLIC_SITE_URL": "https://oud-idk.dev",
+    "RESEND_SEGMENT_ID": "8d8a206e-ab61-486a-aa88-f3144314c9b4"
+  },
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "portfolio-next-cache"
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "portfolio"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "NEXT_CACHE_DO_QUEUE",
+        "class_name": "DOQueueHandler"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["DOQueueHandler"]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "portfolio-tag-cache",
+      "database_id": "4e8a3696-c008-475c-964b-515d91144131"
+    }
+  ],
+  // Shared counters for the public forms (contact, newsletter, unsubscribe).
+  // Approximate and per Cloudflare location, which is enough to stop hammering;
+  // a strict global limit would need a Durable Object.
+  "ratelimits": [
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "7351",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
+}

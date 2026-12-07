@@ -2,6 +2,8 @@
 
 import { Resend } from "resend";
 
+import { isRateLimited } from "@/lib/rate-limit";
+
 const getResend = () => new Resend(process.env.RESEND_API_KEY);
 
 export async function sendContactEmail(formData: FormData) {
@@ -11,6 +13,10 @@ export async function sendContactEmail(formData: FormData) {
 
     if (!name || !email || !message) {
         return { error: "Missing fields" };
+    }
+
+    if (await isRateLimited("contact")) {
+        return { error: "Too many requests. Please try again in a minute." };
     }
 
     try {
