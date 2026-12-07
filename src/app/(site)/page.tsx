@@ -8,7 +8,7 @@ import { ProjectCard } from "@/components/ProjectCard";
 import { MarkdownRenderer } from "@oud-idk/markdown";
 import { TypingQuote } from "@/components/TypingQuote";
 import { ArrowUpRight } from "lucide-react";
-import { SiBluesky, SiGithub, SiInstagram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
+import { SiBluesky, SiGithub, SiInstagram, SiTelegram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
 
 const mainContent = `
 ## Full-Stack Developer
@@ -53,7 +53,7 @@ export default async function Home() {
                 bg-size-[16px_16px]
                 mask-[radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"
             />
-            <main className="mx-auto flex max-w-7xl flex-col gap-8">
+            <main className="mx-auto flex flex-col gap-8">
                 <section className="flex flex-col items-start gap-2">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
                         Hi, I&apos;m Dayton Glenn Japaryo.
@@ -75,6 +75,14 @@ export default async function Home() {
                             className={buttonVariants({ variant: "ghost" })}
                         >
                             About me
+                        </Link>
+
+                        <Link
+                            href="/photography"
+                            prefetch={false}
+                            className={buttonVariants({ variant: "ghost" })}
+                        >
+                            Photography
                         </Link>
 
                         {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4" }))}
@@ -123,6 +131,16 @@ export default async function Home() {
                             className={buttonVariants({ variant: "outline" })}
                         >
                             <SiBluesky /> <ArrowUpRight/>
+                        </a>
+
+
+                        <a
+                            href="https://t.me/ouded_idk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            <SiTelegram /> <ArrowUpRight/>
                         </a>
                     </div>
                 </section>

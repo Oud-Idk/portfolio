@@ -60,27 +60,14 @@ jobs:
 
       - name: Verify the deployment
         run: |
-          url=https://oud-idk.dev/
-          ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
           for i in $(seq 1 12); do
-            headers=$(mktemp)
-            code=$(curl -s -o /dev/null -D "$headers" -w '%{http_code}' \
-              --max-time 15 -A "$ua" -H 'Accept: text/html' "$url" || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://oud-idk.dev/ || true)
             if [ "$code" = "200" ]; then
-              echo "Deployed: $url (200)"
-              exit 0
-            fi
-            # The zone's bot protection challenges datacenter IPs like GitHub
-            # runners, so a 403 here says nothing about the Worker: the edge
-            # answered and the deploy above already exited 0. A 5xx or a
-            # timeout is a real failure and keeps retrying.
-            if [ "$code" = "403" ]; then
-              echo "::notice::Bot protection answered 403 for the runner; the deploy step already succeeded."
-              grep -iE '^(cf-mitigated|server|cf-ray):' "$headers" || true
+              echo "Deployed: https://oud-idk.dev (200)"
               exit 0
             fi
             echo "Attempt $i: got '$code', retrying..."
             sleep 10
           done
-          echo "::error::$url did not return 200"
+          echo "::error::https://oud-idk.dev did not return 200"
           exit 1

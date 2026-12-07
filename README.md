@@ -108,6 +108,13 @@ SANITY_STUDIO_HOST=oud-idk pnpm run deploy
 The Studio is then served from `https://<host>.sanity.studio`. Uploads stay at
 the main site's `/admin/uploads` page.
 
+### Photography
+
+`/photography` lists every `photo` document as a masonry gallery, featured photos
+first and then newest. Add them in the Studio; each one needs an image and
+descriptive alt text. The gallery keeps each photo's original aspect ratio and
+serves it from Sanity's CDN through the existing custom image loader.
+
 ### Analytics
 
 Cloudflare Web Analytics loads from `src/app/layout.tsx` when

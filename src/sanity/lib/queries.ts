@@ -33,6 +33,18 @@ export interface PostDetail extends Post {
     content?: string;
 }
 
+export interface Photo {
+    _id: string;
+    title: string;
+    image?: SanityImageSource;
+    alt: string;
+    caption?: string;
+    takenAt?: string;
+    tags?: string[];
+    featured?: boolean;
+    aspectRatio?: number;
+}
+
 export const POSTS_QUERY = `*[_type == "post"] | order(publishedAt desc) {
   _id,
   title,
@@ -81,6 +93,18 @@ export const PROJECT_QUERY = `*[_type == "project" && slug.current == $slug][0] 
   content
 }`;
 
+export const PHOTOS_QUERY = `*[_type == "photo"] | order(featured desc, takenAt desc, _createdAt desc) {
+  _id,
+  title,
+  image,
+  alt,
+  caption,
+  takenAt,
+  tags,
+  featured,
+  "aspectRatio": image.asset->metadata.dimensions.aspectRatio
+}`;
+
 const builder = createImageUrlBuilder(client);
 
 export function imageUrl(source: SanityImageSource, width = 1400): string {
@@ -105,6 +129,15 @@ export async function getPosts(): Promise<Post[]> {
         return await client.fetch(POSTS_QUERY, {}, { next: { revalidate: 60, tags: ["posts"] } });
     } catch (error) {
         console.warn("Could not fetch posts from Sanity:", error);
+        return [];
+    }
+}
+
+export async function getPhotos(): Promise<Photo[]> {
+    try {
+        return await client.fetch(PHOTOS_QUERY, {}, { next: { revalidate: 60, tags: ["photos"] } });
+    } catch (error) {
+        console.warn("Could not fetch photos from Sanity:", error);
         return [];
     }
 }
