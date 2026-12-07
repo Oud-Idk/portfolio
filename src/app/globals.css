@@ -17,9 +17,11 @@
   --muted-foreground: oklch(0.48 0 0);
   --border: oklch(0.88 0 0);
   --border-subtle: oklch(0.94 0 0);
+  --input: var(--border);
   --focus-ring: oklch(0.6 0.2 264 / 0.5);
 
   --brand: oklch(0.6 0.2 264);
+  --ring: var(--brand);
 
   /* Brand-coloured *content* on the page — text and thin graphics, never a fill.
      Sits alongside --foreground / --muted-foreground. Deep in light, light in
@@ -60,32 +62,51 @@
   --surface-active: oklch(0.32 0 0);
   --overlay: oklch(0 0 0 / 0.7);
 
+  /* WCAG AAA (1.4.6) — every content colour below is ≥7:1 against the
+     lightest standard surface it can sit on (`--surface-elevated`), unless
+     noted. `--muted-foreground` is also used on `--surface-active` (hover
+     fills), so it is measured against that instead, the worst case.
+     Measured: foreground 13.8:1; muted-foreground 7.1:1; link 7.1:1;
+     link-hover 8.4:1; danger 7.1:1; success 7.1:1; warning 8.1:1;
+     info 7.1:1. */
   --foreground: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.8 0 0);
+  --muted-foreground: oklch(0.813 0 0);
   --border: oklch(0.28 0 0);
   --border-subtle: oklch(0.22 0 0);
-  --focus-ring: oklch(0.68 0.2 264 / 0.5);
+  /* WCAG 1.4.11 (non-text, 3:1): interactive borders and focus indicators
+     use their own tokens rather than the decorative `--border`. Measured:
+     `--input` 5.2:1 on background / 5.0:1 on surface / 3.0:1 against its own
+     30% fill on muted; `--ring` ≥4.1:1 on every surface; focus ring ≥3.6:1. */
+  --input: oklch(0.62 0 0);
+  --focus-ring: oklch(0.68 0.2 264 / 0.9);
 
   --brand: oklch(0.56 0.2 264);
-  --link: oklch(0.625 0.2 264);
-  --link-hover: oklch(0.7 0.2 264);
+  --ring: oklch(0.68 0.2 264);
+  --link: oklch(0.755 0.125 264);
+  --link-hover: oklch(0.804 0.098 264);
 
-  --primary: oklch(0.55 0.21 264);
-  --primary-hover: oklch(0.5 0.21 264);
+  /* Fill colour, not text: white label clears AAA at 7.3:1 (hover 8.5:1). */
+  --primary: oklch(0.461 0.21 264);
+  --primary-hover: oklch(0.427 0.21 264);
   --primary-foreground: oklch(0.99 0 0);
 
-  --danger: oklch(0.7 0.24 27);
-  --danger-hover: oklch(0.6 0.24 27);
+  /* Semantic colours are text/icon tokens; their `*-subtle` siblings are the
+     fills. Measured against their subtle fill: danger 8.9:1, success 7.8:1,
+     info 7.8:1, warning 8.4:1. Because `--danger` is now light, a solid
+     danger fill takes a near-black label (8.6:1), not white. */
+  --danger: oklch(0.768 0.137 27);
+  --danger-hover: oklch(0.808 0.109 27);
   --danger-subtle: oklch(0.15 0.02 27);
-  --danger-border: oklch(0.3 0.075 27);
+  --danger-border: oklch(0.6 0.12 27);
+  --danger-foreground: oklch(0.176 0 0);
 
-  --success: oklch(0.68 0.19 145);
+  --success: oklch(0.733 0.19 145);
   --success-subtle: oklch(0.22 0.05 145);
 
   --warning: oklch(0.8 0.18 75);
   --warning-subtle: oklch(0.25 0.06 75);
 
-  --info: oklch(0.68 0.16 230);
+  --info: oklch(0.744 0.148 230);
   --info-subtle: oklch(0.22 0.05 230);
 }
 
@@ -101,9 +122,6 @@
   --accent: var(--surface-elevated);
   --accent-foreground: var(--foreground);
   --destructive: var(--danger);
-
-  --input: var(--border);
-  --ring: var(--brand);
 
   --brand-active: var(--link-hover);
 
@@ -200,12 +218,12 @@
 }
 
 @utility focus-ring-danger {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/20 focus-visible:border-danger-border transition-all duration-150;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/60 focus-visible:border-danger-border transition-all duration-150;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
   body {
     @apply bg-background text-foreground;
