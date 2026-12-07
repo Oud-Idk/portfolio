@@ -77,9 +77,9 @@ put` instead, in parallel.
 OpenNext Wrangler integration re-runs the populate step that we just replaced.
 
 The first deploy goes to `portfolio.<subdomain>.workers.dev`; production is
-served from `https://oud-idk.dev` through a custom domain attached in the
-Cloudflare dashboard (or a `routes` entry in `wrangler.jsonc`). Pushing to `main`
-deploys through `.github/workflows/deploy.yml`.
+served from `https://oud-idk.dev` through the custom domain declared in
+`wrangler.jsonc`. Pushing to `main` deploys through
+`.github/workflows/deploy.yml`.
 
 ### Free-plan notes
 

@@ -2,6 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio",
   "main": ".open-next/worker.js",
+  // Keep the workers.dev hostname (and its Access app) working alongside the
+  // custom domain. A `routes` entry would otherwise infer this to false.
+  "workers_dev": true,
   "compatibility_date": "2026-12-06",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
@@ -11,6 +14,14 @@
   "observability": {
     "enabled": true
   },
+  // The dashboard attached this domain by hand; declaring it here keeps every
+  // deploy from having to re-add it. `www` is a zone-level redirect, not a route.
+  "routes": [
+    {
+      "pattern": "oud-idk.dev",
+      "custom_domain": true
+    }
+  ],
   // `NEXT_PUBLIC_*` values are inlined at build time and also read at runtime
   // on the server. Set them in the build environment and as Worker vars.
   "vars": {
