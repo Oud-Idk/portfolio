@@ -105,8 +105,21 @@ SANITY_STUDIO_PROJECT_ID=... SANITY_STUDIO_DATASET=production \
 SANITY_STUDIO_HOST=oud-idk pnpm run deploy
 ```
 
-The Studio is then served from `https://<host>.sanity.studio`. Uploads stay at
-the main site's `/admin/uploads` page.
+The Studio is then served from `https://<host>.sanity.studio`. Direct visits
+redirect into the Sanity Dashboard (`sanity.io/@…/studio/<appId>`), which embeds
+the deployed bundle; the app id is pinned in `studio/sanity.cli.ts`. Uploads stay
+at the main site's `/admin/uploads` page.
+
+Pushes to `main` that touch `studio/**` rebuild and redeploy it automatically
+via `.github/workflows/studio.yml`. That workflow needs one repository secret,
+`SANITY_AUTH_TOKEN` (run `sanity login`, then `sanity debug --secrets` and copy
+`authToken`), plus the `SANITY_STUDIO_HOST` repository variable; it reuses
+`NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`. Deploying by
+hand is still fine, but remember `sanity deploy` rebuilds `dist/` while writing
+only to the host — editing `schemaTypes/` without redeploying leaves the old
+schema live. Never build (`sanity build`) while a deploy is running: both own
+`studio/dist/`, and a deploy that packages a half-written folder uploads a
+broken, tiny bundle.
 
 ### Photography
 
