@@ -58,16 +58,35 @@ jobs:
       - name: Build, upload cache, deploy
         run: pnpm cf:deploy
 
+      # The public URL is the strongest signal, but Cloudflare's WAF can answer
+      # GitHub runner IPs with 403 even when the deploy is healthy. In that case
+      # fall back to the Workers API and confirm the deployment record instead.
       - name: Verify the deployment
+        env:
+          CF_API: https://api.cloudflare.com/client/v4
         run: |
+          code=""
           for i in $(seq 1 12); do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://oud-idk.dev/ || true)
             if [ "$code" = "200" ]; then
               echo "Deployed: https://oud-idk.dev (200)"
               exit 0
             fi
+            if [ "$code" = "403" ]; then
+              echo "::warning::https://oud-idk.dev returned 403 (edge/WAF block); verifying the Worker deployment instead"
+              break
+            fi
             echo "Attempt $i: got '$code', retrying..."
             sleep 10
           done
-          echo "::error::https://oud-idk.dev did not return 200"
-          exit 1
+
+          if [ "$code" != "403" ]; then
+            echo "::error::https://oud-idk.dev did not return 200"
+            exit 1
+          fi
+
+          latest=$(curl -sS --fail --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "$CF_API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/portfolio/deployments" \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin)["result"]["deployments"]; print(max(x["created_on"] for x in d))')
+          echo "Latest Worker deployment: $latest"

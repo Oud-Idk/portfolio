@@ -59,8 +59,10 @@ jobs:
 
       # `--yes` keeps the CLI unattended. The deploy command builds first, so
       # schema changes (like a newly added `photo` type) always ship.
+      # No `--` before the flags: pnpm 12 forwards it literally, which makes
+      # Sanity treat `--yes` as SOURCEDIR and reject `--url`.
       - name: Build & deploy
-        run: pnpm --filter @oud-idk/studio run deploy -- --yes --url "$SANITY_STUDIO_HOST"
+        run: pnpm --filter @oud-idk/studio run deploy --yes --url "$SANITY_STUDIO_HOST"
 
       # `/` redirects to the Sanity Dashboard for direct navigation (CLI v8),
       # so probe the deployed manifest instead: it only exists once the bundle
