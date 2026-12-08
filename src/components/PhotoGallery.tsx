@@ -101,7 +101,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                         <figure
                             key={photo.id}
                             className={cn(
-                                "relative mb-7 break-inside-avoid",
+                                "relative mb-7 break-inside-avoid p-1",
                                 TILTS[index % TILTS.length],
                             )}
                         >
@@ -112,8 +112,8 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                 />
                             )}
 
-                            <div className="group rounded-[3px] bg-[#f7f2e8] p-2.5 pb-3 shadow-[0_18px_35px_-20px_rgba(0,0,0,0.65)] ring-1 ring-black/10 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-                                <div className="relative overflow-hidden bg-[#ddd5c6]">
+                            <div className="group rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground motion-reduce:hover:border-border hover:shadow-foreground hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background shadow-md shadow-background">
+                                <div className="relative overflow-hidden rounded-xl">
                                     <Image
                                         src={photo.src}
                                         alt={photo.alt}
@@ -121,11 +121,11 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                         height={photo.height}
                                         priority={index === 0}
                                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                                        className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                                        className="h-auto w-full transition-transform duration-500 ease-out motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                                     />
 
                                     {photo.featured && (
-                                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#f7f2e8]">
+                                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em]">
                                             <Star
                                                 aria-hidden="true"
                                                 className="size-3 fill-current"
@@ -137,24 +137,24 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
 
                                 <figcaption className="px-0.5 pt-2.5">
                                     <div className="flex items-baseline justify-between gap-3">
-                                        <span className="truncate text-sm font-semibold text-[#211d18]">
+                                        <span className="truncate font-semibold">
                                             {photo.title}
                                         </span>
                                         {photo.year && (
-                                            <span className="shrink-0 font-mono text-[10px] text-[#575045]">
+                                            <span className="shrink-0 font-mono">
                                                 {photo.year}
                                             </span>
                                         )}
                                     </div>
 
                                     {photo.caption && (
-                                        <p className="mt-1 text-xs leading-relaxed text-[#4a443c]">
+                                        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                                             {photo.caption}
                                         </p>
                                     )}
 
                                     {photo.tags.length > 0 && (
-                                        <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[10px] text-[#575045]">
+                                        <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[10px]">
                                             {photo.tags.map((tag) => (
                                                 <li key={tag}>#{tag}</li>
                                             ))}
