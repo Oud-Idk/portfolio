@@ -65,11 +65,15 @@ export default async function PhotographyPage() {
                         Things I pointed a camera at.
                     </h1>
 
-                    <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+                    <p className="leading-relaxed">
                         Writing memory-safe code on weekdays, chasing colorful
                         creatures on weekends. Mostly chaos, people in fursuits,
                         and the occasional cityscape, wildlife, or bit of street
                         photography.
+                    </p>
+                    <p>
+                        If you see yourself in one of the images here,
+                        feel uncomfortable, and want to take it down, please email/DM/message me!
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">
