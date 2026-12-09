@@ -63,7 +63,7 @@ export default async function Home() {
                     <TypingQuote />
 
                     <div className="flex flex-col items-center sm:flex-row sm:items-center sm:w-fit w-full gap-2">
-                        <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:block">
+                        <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:flex-row">
                             <a
                                 href="mailto:dayton@oud-idk.dev"
                                 className={buttonVariants()}

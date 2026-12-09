@@ -56,7 +56,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                 </div>
             </CardContent>
 
-            <CardFooter className="flex justify-end gap-2 border-t pt-4">
+            <CardFooter className="flex justify-end gap-2 border-t pt-4 sm:flex-row flex-col items-stretch">
                 {project.slug && (
                     <Link
                         href={`/projects/${project.slug}`}
