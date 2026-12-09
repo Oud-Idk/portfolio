@@ -2,12 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
 
 import type { GalleryPhoto } from "@/lib/photography";
-import type { PhotoTagFacet } from "@/sanity/lib/queries";
+import type {
+    PhotoOrientation,
+    PhotoSort,
+    PhotoTagMode,
+} from "@/lib/photo-filters";
+import type { PhotoFacets } from "@/sanity/lib/queries";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -17,9 +22,48 @@ const ALL_ROLLS = "All rolls";
 const DEFAULT_PAGE_SIZE = 9;
 const SEARCH_DEBOUNCE_MS = 350;
 
+const ORIENTATION_LABELS: Record<PhotoOrientation, string> = {
+    portrait: "Portrait",
+    landscape: "Landscape",
+    square: "Square",
+};
+
 interface PhotosResponse {
     photos: GalleryPhoto[];
     hasMore: boolean;
+}
+
+interface PhotoFilters {
+    query: string;
+    tags: string[];
+    tagMode: PhotoTagMode;
+    orientation: PhotoOrientation | "";
+    featuredOnly: boolean;
+    year: number | "";
+    sort: PhotoSort;
+}
+
+const DEFAULT_FILTERS: PhotoFilters = {
+    query: "",
+    tags: [],
+    tagMode: "any",
+    orientation: "",
+    featuredOnly: false,
+    year: "",
+    sort: "curated",
+};
+
+/** Stable identity for a filter combination, used to skip duplicate loads. */
+function buildRequestKey(filters: PhotoFilters): string {
+    return JSON.stringify([
+        filters.query,
+        [...filters.tags].sort(),
+        filters.tagMode,
+        filters.orientation,
+        filters.featuredOnly,
+        filters.year,
+        filters.sort,
+    ]);
 }
 
 type LoadError = "reset" | "more" | null;
@@ -30,13 +74,16 @@ function isAbortError(error: unknown): boolean {
 
 async function fetchPhotos({
     query,
-    tag,
+    tags,
+    tagMode,
+    orientation,
+    featuredOnly,
+    year,
+    sort,
     offset,
     limit,
     signal,
-}: {
-    query: string;
-    tag: string;
+}: PhotoFilters & {
     offset: number;
     limit: number;
     signal?: AbortSignal;
@@ -46,7 +93,14 @@ async function fetchPhotos({
         limit: String(limit),
     });
     if (query) params.set("q", query);
-    if (tag) params.set("tag", tag);
+    if (orientation) params.set("orientation", orientation);
+    if (featuredOnly) params.set("featured", "1");
+    if (year !== "") params.set("year", String(year));
+    if (sort !== "curated") params.set("sort", sort);
+    if (tags.length > 0) {
+        for (const tag of tags) params.append("tag", tag);
+        if (tagMode === "all") params.set("match", "all");
+    }
 
     const response = await fetch(`/api/photos?${params.toString()}`, { signal });
     if (!response.ok) throw new Error(`Photos request failed with ${response.status}`);
@@ -89,19 +143,23 @@ function useMasonryColumns() {
 export function PhotoGallery({
     initialPhotos,
     initialHasMore,
-    tags,
-    totalPhotos,
+    facets,
     pageSize = DEFAULT_PAGE_SIZE,
 }: {
     initialPhotos: GalleryPhoto[];
     initialHasMore: boolean;
-    tags: PhotoTagFacet[];
-    totalPhotos: number;
+    facets: PhotoFacets;
     pageSize?: number;
 }) {
     const [query, setQuery] = useState("");
     const [activeQuery, setActiveQuery] = useState("");
-    const [activeTag, setActiveTag] = useState(ALL_ROLLS);
+    const [selectedTags, setSelectedTags] = useState<string[]>([]);
+    const [tagMode, setTagMode] = useState<PhotoTagMode>("any");
+    const [orientation, setOrientation] = useState<PhotoOrientation | "">("");
+    const [featuredOnly, setFeaturedOnly] = useState(false);
+    const [year, setYear] = useState<number | "">("");
+    const [sort, setSort] = useState<PhotoSort>("curated");
+
     const [photos, setPhotos] = useState(initialPhotos);
     const [hasMore, setHasMore] = useState(initialHasMore);
     const [loading, setLoading] = useState(false);
@@ -115,10 +173,28 @@ export function PhotoGallery({
     const generationRef = useRef(0);
     const loadingRef = useRef(false);
 
-    const requestKey = `${activeTag}\n${activeQuery}`;
+    const filters = useMemo<PhotoFilters>(
+        () => ({
+            query: activeQuery,
+            tags: selectedTags,
+            tagMode,
+            orientation,
+            featuredOnly,
+            year,
+            sort,
+        }),
+        [activeQuery, selectedTags, tagMode, orientation, featuredOnly, year, sort],
+    );
+    const requestKey = buildRequestKey(filters);
     // `null` means nothing usable is loaded for the active filters (e.g. after
     // a failed request), so the next effect run must fetch instead of skipping.
-    const loadedKeyRef = useRef<string | null>(`${ALL_ROLLS}\n`);
+    const loadedKeyRef = useRef<string | null>(buildRequestKey(DEFAULT_FILTERS));
+
+    const hasActiveFilters =
+        selectedTags.length > 0 ||
+        Boolean(orientation) ||
+        featuredOnly ||
+        year !== "";
 
     // Debounce the search input; an empty query resets immediately.
     useEffect(() => {
@@ -130,7 +206,7 @@ export function PhotoGallery({
         return () => window.clearTimeout(timer);
     }, [query]);
 
-    // Load the first page whenever the committed search or tag changes.
+    // Load the first page whenever any committed filter changes.
     useEffect(() => {
         if (loadedKeyRef.current === requestKey) return;
 
@@ -144,8 +220,7 @@ export function PhotoGallery({
         setError(null);
 
         fetchPhotos({
-            query: activeQuery,
-            tag: activeTag === ALL_ROLLS ? "" : activeTag,
+            ...filters,
             offset: 0,
             limit: pageSize,
             signal: controller.signal,
@@ -170,7 +245,12 @@ export function PhotoGallery({
             });
 
         return () => controller.abort();
-    }, [activeQuery, activeTag, pageSize, requestKey, retryToken]);
+    }, [
+        filters,
+        pageSize,
+        requestKey,
+        retryToken,
+    ]);
 
     // Append the next page. Guarded by `loadingRef` so the sentinel, the button,
     // and an in-flight request can never overlap.
@@ -187,8 +267,7 @@ export function PhotoGallery({
 
         try {
             const page = await fetchPhotos({
-                query: activeQuery,
-                tag: activeTag === ALL_ROLLS ? "" : activeTag,
+                ...filters,
                 offset: photos.length,
                 limit: pageSize,
                 signal: controller.signal,
@@ -209,7 +288,13 @@ export function PhotoGallery({
                 loadingRef.current = false;
             }
         }
-    }, [activeQuery, activeTag, hasMore, pageSize, photos.length, requestKey]);
+    }, [
+        requestKey,
+        filters,
+        hasMore,
+        pageSize,
+        photos.length,
+    ]);
 
     // Trigger the next page when the sentinel approaches the viewport. Pause
     // automatic retries after a failure; the button stays available.
@@ -229,44 +314,192 @@ export function PhotoGallery({
 
     useEffect(() => () => controllerRef.current?.abort(), []);
 
+    function toggleTag(tag: string) {
+        setSelectedTags((current) =>
+            current.includes(tag)
+                ? current.filter((selected) => selected !== tag)
+                : [...current, tag],
+        );
+    }
+
+    function clearAll() {
+        setQuery("");
+        setActiveQuery("");
+        setSelectedTags([]);
+        setTagMode("any");
+        setOrientation("");
+        setFeaturedOnly(false);
+        setYear("");
+        setSort("curated");
+    }
+
     const columnCount = Math.min(columns, Math.max(photos.length, 1));
     const firstLoad = loading && photos.length === 0;
+    const loadingLabel = activeQuery ? "Searching photos…" : "Loading photos…";
 
     return (
         <section aria-label="Photo gallery" className="flex flex-col gap-6 overflow-visible">
-            <div className="flex flex-col gap-3">
-                <Input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search photos…"
-                    aria-label="Search photos"
-                    className="max-w-md"
-                />
+            <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <Input
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Search photos…"
+                        aria-label="Search photos"
+                        className="max-w-md"
+                    />
 
-                {tags.length > 0 && (
+                    <div className="flex items-center gap-2 sm:ml-auto">
+                        {hasActiveFilters && (
+                            <Button variant="ghost" size="sm" onClick={clearAll}>
+                                Clear filters
+                            </Button>
+                        )}
+                        <label
+                            htmlFor="photo-sort"
+                            className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground"
+                        >
+                            Sort
+                        </label>
+                        <select
+                            id="photo-sort"
+                            value={sort}
+                            onChange={(event) => setSort(event.target.value as PhotoSort)}
+                            className="focus-ring h-8 rounded-md border border-border bg-surface px-2.5 text-sm text-foreground transition-colors hover:bg-surface-elevated"
+                        >
+                            <option value="curated">
+                                {activeQuery ? "Best match" : "Curated"}
+                            </option>
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="title">Title A–Z</option>
+                        </select>
+                    </div>
+                </div>
+
+                {facets.tags.length > 0 && (
                     <div
                         role="group"
                         aria-label="Filter photos by tag"
                         className="flex flex-wrap items-center gap-2"
                     >
-                        <span>Tags</span>
+                        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                            Tags
+                        </span>
 
                         <FilterChip
                             label={ALL_ROLLS}
-                            count={totalPhotos}
-                            active={activeTag === ALL_ROLLS}
-                            onClick={() => setActiveTag(ALL_ROLLS)}
+                            count={facets.total}
+                            active={selectedTags.length === 0}
+                            onClick={() => setSelectedTags([])}
                         />
 
-                        {tags.map(({ tag, count }) => (
+                        {facets.tags.map(({ tag, count }) => (
                             <FilterChip
                                 key={tag}
                                 label={`#${tag}`}
                                 count={count}
-                                active={activeTag === tag}
-                                onClick={() => setActiveTag(tag)}
+                                active={selectedTags.includes(tag)}
+                                onClick={() => toggleTag(tag)}
                             />
                         ))}
+
+                        {selectedTags.length > 1 && (
+                            <div
+                                role="group"
+                                aria-label="Match photos with any or all selected tags"
+                                className="flex items-center gap-0.5 rounded-full border border-border bg-surface p-0.5"
+                            >
+                                {(["any", "all"] as const).map((mode) => (
+                                    <button
+                                        key={mode}
+                                        type="button"
+                                        aria-pressed={tagMode === mode}
+                                        onClick={() => setTagMode(mode)}
+                                        className={cn(
+                                            "focus-ring rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                                            tagMode === mode
+                                                ? "bg-foreground text-background"
+                                                : "text-muted-foreground hover:text-foreground",
+                                        )}
+                                    >
+                                        {mode === "any" ? "Any tag" : "All tags"}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {facets.orientations.length > 0 && (
+                    <div
+                        role="group"
+                        aria-label="Filter photos by orientation"
+                        className="flex flex-wrap items-center gap-2"
+                    >
+                        <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                            Orientation
+                        </span>
+
+                        <FilterChip
+                            label="Any"
+                            count={facets.total}
+                            active={orientation === ""}
+                            onClick={() => setOrientation("")}
+                        />
+
+                        {facets.orientations.map((facet) => (
+                            <FilterChip
+                                key={facet.orientation}
+                                label={ORIENTATION_LABELS[facet.orientation]}
+                                count={facet.count}
+                                active={orientation === facet.orientation}
+                                onClick={() =>
+                                    setOrientation((current) =>
+                                        current === facet.orientation ? "" : facet.orientation,
+                                    )
+                                }
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {(facets.featured > 0 || facets.years.length > 1) && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        {facets.featured > 0 && (
+                            <FilterChip
+                                label="Featured only"
+                                count={facets.featured}
+                                active={featuredOnly}
+                                onClick={() => setFeaturedOnly((current) => !current)}
+                            />
+                        )}
+
+                        {facets.years.length > 1 && (
+                            <label className="flex items-center gap-2">
+                                <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+                                    Year
+                                </span>
+                                <select
+                                    value={year}
+                                    onChange={(event) =>
+                                        setYear(
+                                            event.target.value
+                                                ? Number(event.target.value)
+                                                : "",
+                                        )
+                                    }
+                                    className="focus-ring h-8 rounded-full border border-border bg-surface px-3 text-xs text-foreground transition-colors hover:bg-surface-elevated"
+                                >
+                                    <option value="">All years</option>
+                                    {facets.years.map((facet) => (
+                                        <option key={facet.year} value={facet.year}>
+                                            {facet.year} ({facet.count})
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        )}
                     </div>
                 )}
             </div>
@@ -289,9 +522,7 @@ export function PhotoGallery({
                     </Button>
                 </EmptyCard>
             ) : firstLoad ? (
-                <p className="text-sm text-muted-foreground">
-                    {activeQuery ? "Searching photos…" : "Loading photos…"}
-                </p>
+                <p className="text-sm text-muted-foreground">{loadingLabel}</p>
             ) : photos.length === 0 ? (
                 <EmptyCard>
                     <Camera
@@ -300,9 +531,11 @@ export function PhotoGallery({
                     />
                     <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
                         {activeQuery
-                            ? `No photos match “${activeQuery}”. Try another search.`
-                            : activeTag !== ALL_ROLLS
-                              ? "Nothing on this roll yet. Try another tag, or check back after the next walk."
+                            ? `No photos match “${activeQuery}”${
+                                  hasActiveFilters ? " with these filters" : ""
+                              }. Try another search.`
+                            : hasActiveFilters
+                              ? "No photos match these filters. Try clearing one."
                               : "No photos yet. Mostly because Oud has social anxiety and can't ask people to pose."}
                     </p>
                 </EmptyCard>
@@ -421,7 +654,7 @@ export function PhotoGallery({
             )}
 
             <p role="status" aria-live="polite" className="sr-only">
-                {loading ? (activeQuery ? "Searching photos…" : "Loading photos…") : ""}
+                {loading ? loadingLabel : ""}
             </p>
         </section>
     );

@@ -126,10 +126,14 @@ broken, tiny bundle.
 `/photography` lists `photo` documents as a masonry gallery, featured photos
 first and then newest. It loads nine at a time from `/api/photos` and appends the
 next page as the reader scrolls. Search (title, alt text, caption, description,
-and tags) and the tag filter chips run server-side against Sanity; search results
-are ranked by relevance, with featured/newest as tie-breakers. Add photos in the
-Studio; each one needs an image and descriptive alt text. The gallery keeps each
-photo's original aspect ratio and serves it from Sanity's CDN through the
+and tags) and every filter run server-side against Sanity: tags support
+multi-select with any/all matching, plus orientation (portrait/landscape/square,
+with a small tolerance around 1:1), featured-only, and a year filter that appears
+once photos span more than one year. Results can be sorted by curated order,
+newest, oldest, or title, and search results default to relevance ranking (title
+> alt > caption > description, with tags matching but not scoring). Add photos in
+the Studio; each one needs an image and descriptive alt text. The gallery keeps
+each photo's original aspect ratio and serves it from Sanity's CDN through the
 existing custom image loader.
 
 Each card links to `/photography/<slug>`. Set a slug in the Studio for a clean

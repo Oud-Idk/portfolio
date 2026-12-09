@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
-import { getPhotoTagFacets, getPhotosPage } from "@/sanity/lib/queries";
+import { getPhotoFacets, getPhotosPage } from "@/sanity/lib/queries";
 import { toGalleryPhoto } from "@/lib/photography";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export default async function PhotographyPage() {
             console.warn("Could not fetch photos from Sanity:", error);
             return { photos: [], hasMore: false };
         }),
-        getPhotoTagFacets(),
+        getPhotoFacets(),
     ]);
 
     const galleryPhotos = initialPage.photos.flatMap((photo) => {
@@ -101,8 +101,7 @@ export default async function PhotographyPage() {
                 <PhotoGallery
                     initialPhotos={galleryPhotos}
                     initialHasMore={initialPage.hasMore}
-                    tags={facets.tags}
-                    totalPhotos={facets.total}
+                    facets={facets}
                     pageSize={PAGE_SIZE}
                 />
 

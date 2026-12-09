@@ -1,3 +1,4 @@
+import { FALLBACK_ASPECT_RATIO } from "@/lib/photo-filters";
 import { imageUrl, type Photo } from "@/sanity/lib/queries";
 
 export interface GalleryPhoto {
@@ -13,8 +14,6 @@ export interface GalleryPhoto {
     width: number;
     height: number;
 }
-
-export const FALLBACK_ASPECT_RATIO = 4 / 3;
 
 export function photoDimensions(photo: Photo, width = 1200) {
     const aspectRatio =
