@@ -34,7 +34,7 @@ Right now I'm open to freelance work. The easiest way to reach me is email me: [
 
 export default async function AboutPage() {
     return (
-        <div className="text-foreground antialiased">
+        <div className="text-foreground antialiased max-w-7xl mx-auto">
             <main className="mx-auto flex flex-col">
                 <div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 w-full blur-[90px] h-10 bg-primary/40" />
                 <div
