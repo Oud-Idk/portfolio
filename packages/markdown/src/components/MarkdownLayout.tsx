@@ -28,7 +28,7 @@ export const MarkdownLayout: React.FC<MarkdownLayoutProps> = ({ children, headin
             <div
                 ref={contentRef}
                 className={cn(
-                    "min-w-0 flex-1 max-w-7xl",
+                    "min-w-0 flex-1",
                 )}
             >
                 {children}
