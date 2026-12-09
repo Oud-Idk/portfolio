@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Camera, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -21,16 +21,6 @@ export interface GalleryPhoto {
 }
 
 const ALL_ROLLS = "All rolls";
-
-/** Deterministic tilts keep the wall playful without a random re-render. */
-const TILTS = [
-    "-rotate-1",
-    "rotate-1",
-    "rotate-0",
-    "-rotate-2",
-    "rotate-2",
-    "rotate-0",
-] as const;
 
 export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
     const rolls = useMemo(() => {
@@ -100,11 +90,11 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                 <div className="-m-3 columns-1 gap-4 p-4 sm:columns-2 lg:columns-3 overflow-visible">
                     {visible.map((photo, index) => (
                         <div
-                            className="group rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out
-                            hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground
-                            motion-reduce:hover:border-border hover:shadow-foreground
-                            hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background
-                            shadow-md shadow-background break-inside-avoid" key={index}
+                            className={cn("group rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
+                            "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
+                            "motion-reduce:hover:border-border hover:shadow-foreground",
+                            "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
+                            "shadow-md shadow-background break-inside-avoid", photo.featured ? "border-brand/50" : "")} key={index}
                         >
                                 <div className="relative overflow-hidden rounded-xl">
                                     <Image
