@@ -123,10 +123,14 @@ broken, tiny bundle.
 
 ### Photography
 
-`/photography` lists every `photo` document as a masonry gallery, featured photos
-first and then newest. Add them in the Studio; each one needs an image and
-descriptive alt text. The gallery keeps each photo's original aspect ratio and
-serves it from Sanity's CDN through the existing custom image loader.
+`/photography` lists `photo` documents as a masonry gallery, featured photos
+first and then newest. It loads nine at a time from `/api/photos` and appends the
+next page as the reader scrolls. Search (title, alt text, caption, description,
+and tags) and the tag filter chips run server-side against Sanity; search results
+are ranked by relevance, with featured/newest as tie-breakers. Add photos in the
+Studio; each one needs an image and descriptive alt text. The gallery keeps each
+photo's original aspect ratio and serves it from Sanity's CDN through the
+existing custom image loader.
 
 Each card links to `/photography/<slug>`. Set a slug in the Studio for a clean
 URL; photos without one fall back to their Sanity document id. The photo page

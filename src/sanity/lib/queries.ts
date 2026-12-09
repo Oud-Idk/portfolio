@@ -174,7 +174,7 @@ export const PROJECT_QUERY = `*[_type == "project" && slug.current == $slug][0] 
   content
 }`;
 
-export const PHOTOS_QUERY = `*[_type == "photo"] | order(featured desc, takenAt desc, _createdAt desc) {
+export const PHOTOS_QUERY = `*[_type == "photo" && defined(image.asset)] | order(coalesce(featured, false) desc, takenAt desc, _createdAt desc, _id asc) {
   _id,
   "slug": slug.current,
   title,
@@ -200,6 +200,89 @@ export const PHOTO_QUERY = `*[_type == "photo" && (slug.current == $slug || _id 
   featured,
   "aspectRatio": image.asset->metadata.dimensions.aspectRatio
 }`;
+
+const PHOTO_CARD_FIELDS = `_id,
+  "slug": slug.current,
+  title,
+  image,
+  alt,
+  caption,
+  takenAt,
+  tags,
+  featured,
+  "aspectRatio": image.asset->metadata.dimensions.aspectRatio`;
+
+export interface PhotoTagFacet {
+    tag: string;
+    count: number;
+}
+
+export interface PhotoTagFacets {
+    tags: PhotoTagFacet[];
+    total: number;
+}
+
+export interface PhotosPage {
+    photos: Photo[];
+    hasMore: boolean;
+}
+
+interface PhotosPageOptions {
+    limit?: number;
+    offset?: number;
+    query?: string;
+    tag?: string;
+}
+
+/**
+ * Photo counterpart to `buildSearchQuery`. Matches each term against the
+ * photo's text fields and tags, and scores title/alt/caption/description hits.
+ * Tags are filter-only because `score()` can't reliably match array attributes.
+ */
+function buildPhotoSearchQuery(query: string): {
+    clause: string;
+    scoring: string;
+    params: Record<string, string>;
+} {
+    const terms = query
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, MAX_SEARCH_TERMS)
+        .map((term) => `${term.slice(0, MAX_SEARCH_TERM_LENGTH)}*`);
+
+    if (terms.length === 0) return { clause: "", scoring: "", params: {} };
+
+    const params: Record<string, string> = {};
+    const filters: string[] = [];
+    const scores: string[] = [];
+
+    terms.forEach((term, index) => {
+        const key = `term${index}`;
+        params[key] = term;
+
+        filters.push(`(
+            title match $${key} ||
+            alt match $${key} ||
+            caption match $${key} ||
+            description match $${key} ||
+            count(tags[@ match $${key}]) > 0
+        )`);
+
+        scores.push(
+            `boost(title match $${key}, 6)`,
+            `boost(alt match $${key}, 4)`,
+            `boost(caption match $${key}, 3)`,
+            `boost(description match $${key}, 2)`,
+        );
+    });
+
+    return {
+        clause: ` && (${filters.join(" && ")})`,
+        scoring: ` | score(${scores.join(", ")})`,
+        params,
+    };
+}
 
 const builder = createImageUrlBuilder(client);
 
@@ -267,6 +350,82 @@ export async function getPhotos(): Promise<Photo[]> {
     } catch (error) {
         console.warn("Could not fetch photos from Sanity:", error);
         return [];
+    }
+}
+
+/**
+ * Fetches one page of gallery photos, optionally filtered by a search query
+ * and/or an exact tag. Requests one extra document to detect another page.
+ */
+export async function getPhotosPage({
+    limit = 9,
+    offset = 0,
+    query = "",
+    tag = "",
+}: PhotosPageOptions = {}): Promise<PhotosPage> {
+    const safeLimit = Math.min(Math.max(Math.trunc(limit) || 9, 1), MAX_PAGE_SIZE);
+    const safeOffset = Math.max(Math.trunc(offset) || 0, 0);
+    const search = buildPhotoSearchQuery(query);
+    const end = safeOffset + safeLimit + 1;
+
+    const params: Record<string, string | number> = {
+        ...search.params,
+        start: safeOffset,
+        end,
+    };
+
+    let filter = `_type == "photo" && defined(image.asset)`;
+    if (tag) {
+        filter += ` && $tag in tags`;
+        params.tag = tag;
+    }
+    filter += search.clause;
+
+    const order = search.scoring
+        ? "_score desc, coalesce(featured, false) desc, takenAt desc, _createdAt desc, _id asc"
+        : "coalesce(featured, false) desc, takenAt desc, _createdAt desc, _id asc";
+
+    const groq = `*[${filter}]${search.scoring} | order(${order}) [$start...$end] {
+  ${PHOTO_CARD_FIELDS}
+}`;
+
+    const photos = await client.fetch<Photo[]>(
+        groq,
+        params,
+        { next: { revalidate: 60, tags: ["photos"] } },
+    );
+
+    return { photos: photos.slice(0, safeLimit), hasMore: photos.length > safeLimit };
+}
+
+/**
+ * Tag facet counts for the gallery filter chips. Counts deliberately ignore the
+ * active search and tag so the chip counts stay stable while browsing.
+ */
+export async function getPhotoTagFacets(): Promise<PhotoTagFacets> {
+    try {
+        const rows = await client.fetch<{ tags?: string[] }[]>(
+            `*[_type == "photo" && defined(image.asset)]{"tags": tags}`,
+            {},
+            { next: { revalidate: 60, tags: ["photos"] } },
+        );
+
+        const counts = new Map<string, number>();
+        for (const row of rows) {
+            for (const tag of row.tags ?? []) {
+                counts.set(tag, (counts.get(tag) ?? 0) + 1);
+            }
+        }
+
+        return {
+            tags: [...counts.entries()]
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                .map(([tag, count]) => ({ tag, count })),
+            total: rows.length,
+        };
+    } catch (error) {
+        console.warn("Could not fetch photo tags from Sanity:", error);
+        return { tags: [], total: 0 };
     }
 }
 

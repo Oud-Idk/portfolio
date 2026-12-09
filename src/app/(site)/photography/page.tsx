@@ -5,12 +5,11 @@ import { SiInstagram } from "@icons-pack/react-simple-icons";
 
 import { BackLink } from "@/components/BackLink";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { PhotoGallery, type GalleryPhoto } from "@/components/PhotoGallery";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
-import { getPhotos, imageUrl, type Photo } from "@/sanity/lib/queries";
-import { photoDimensions, photoHref } from "@/lib/photography";
+import { getPhotoTagFacets, getPhotosPage } from "@/sanity/lib/queries";
+import { toGalleryPhoto } from "@/lib/photography";
 
 export const metadata: Metadata = {
     title: "Photography",
@@ -20,31 +19,18 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-function toGalleryPhoto(photo: Photo): GalleryPhoto | null {
-    if (!photo.image) return null;
-
-    const { width, height } = photoDimensions(photo);
-
-    return {
-        id: photo._id,
-        href: photoHref(photo),
-        src: imageUrl(photo.image, 1200),
-        alt: photo.alt,
-        title: photo.title,
-        caption: photo.caption,
-        year: photo.takenAt
-            ? new Date(photo.takenAt).getFullYear()
-            : undefined,
-        tags: photo.tags ?? [],
-        featured: Boolean(photo.featured),
-        width,
-        height,
-    };
-}
+const PAGE_SIZE = 9;
 
 export default async function PhotographyPage() {
-    const photos = await getPhotos();
-    const galleryPhotos = photos.flatMap((photo) => {
+    const [initialPage, facets] = await Promise.all([
+        getPhotosPage({ limit: PAGE_SIZE }).catch((error) => {
+            console.warn("Could not fetch photos from Sanity:", error);
+            return { photos: [], hasMore: false };
+        }),
+        getPhotoTagFacets(),
+    ]);
+
+    const galleryPhotos = initialPage.photos.flatMap((photo) => {
         const item = toGalleryPhoto(photo);
         return item ? [item] : [];
     });
@@ -112,20 +98,13 @@ export default async function PhotographyPage() {
                     <Separator className="flex-1" />
                 </div>
 
-                {galleryPhotos.length === 0 ? (
-                    <Card className="border-dashed bg-transparent p-10 text-center">
-                        <Camera
-                            aria-hidden="true"
-                            className="mx-auto mb-3 size-6 text-muted-foreground"
-                        />
-                        <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-                            No photos yet. Mostly because Oud has social anxiety
-                            and can&apos;t ask people to pose.
-                        </p>
-                    </Card>
-                ) : (
-                    <PhotoGallery photos={galleryPhotos} />
-                )}
+                <PhotoGallery
+                    initialPhotos={galleryPhotos}
+                    initialHasMore={initialPage.hasMore}
+                    tags={facets.tags}
+                    totalPhotos={facets.total}
+                    pageSize={PAGE_SIZE}
+                />
 
                 <PhotographyFooter />
             </main>

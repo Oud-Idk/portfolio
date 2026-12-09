@@ -2,28 +2,60 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
 
+import type { GalleryPhoto } from "@/lib/photography";
+import type { PhotoTagFacet } from "@/sanity/lib/queries";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import { Separator } from "./ui/separator";
 
-export interface GalleryPhoto {
-    id: string;
-    href: string;
-    src: string;
-    alt: string;
-    title: string;
-    caption?: string;
-    year?: number;
-    tags: string[];
-    featured: boolean;
-    width: number;
-    height: number;
+const ALL_ROLLS = "All rolls";
+const DEFAULT_PAGE_SIZE = 9;
+const SEARCH_DEBOUNCE_MS = 350;
+
+interface PhotosResponse {
+    photos: GalleryPhoto[];
+    hasMore: boolean;
 }
 
-const ALL_ROLLS = "All rolls";
+type LoadError = "reset" | "more" | null;
+
+function isAbortError(error: unknown): boolean {
+    return error instanceof DOMException && error.name === "AbortError";
+}
+
+async function fetchPhotos({
+    query,
+    tag,
+    offset,
+    limit,
+    signal,
+}: {
+    query: string;
+    tag: string;
+    offset: number;
+    limit: number;
+    signal?: AbortSignal;
+}): Promise<PhotosResponse> {
+    const params = new URLSearchParams({
+        offset: String(offset),
+        limit: String(limit),
+    });
+    if (query) params.set("q", query);
+    if (tag) params.set("tag", tag);
+
+    const response = await fetch(`/api/photos?${params.toString()}`, { signal });
+    if (!response.ok) throw new Error(`Photos request failed with ${response.status}`);
+
+    const data = (await response.json()) as Partial<PhotosResponse>;
+    if (!Array.isArray(data.photos)) throw new Error("Photos response was malformed");
+
+    return { photos: data.photos, hasMore: data.hasMore === true };
+}
 
 /** Roughly matches the gallery's single/dual/triple-column breakpoints. */
 function getColumnCount() {
@@ -54,100 +86,259 @@ function useMasonryColumns() {
     return columns;
 }
 
-export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
-    const rolls = useMemo(() => {
-        const counts = new Map<string, number>();
+export function PhotoGallery({
+    initialPhotos,
+    initialHasMore,
+    tags,
+    totalPhotos,
+    pageSize = DEFAULT_PAGE_SIZE,
+}: {
+    initialPhotos: GalleryPhoto[];
+    initialHasMore: boolean;
+    tags: PhotoTagFacet[];
+    totalPhotos: number;
+    pageSize?: number;
+}) {
+    const [query, setQuery] = useState("");
+    const [activeQuery, setActiveQuery] = useState("");
+    const [activeTag, setActiveTag] = useState(ALL_ROLLS);
+    const [photos, setPhotos] = useState(initialPhotos);
+    const [hasMore, setHasMore] = useState(initialHasMore);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<LoadError>(null);
+    const [retryToken, setRetryToken] = useState(0);
+    const [ready, setReady] = useState(false);
 
-        for (const photo of photos) {
-            for (const tag of photo.tags) {
-                counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    const columns = useMasonryColumns();
+    const sentinelRef = useRef<HTMLDivElement | null>(null);
+    const controllerRef = useRef<AbortController | null>(null);
+    const generationRef = useRef(0);
+    const loadingRef = useRef(false);
+
+    const requestKey = `${activeTag}\n${activeQuery}`;
+    // `null` means nothing usable is loaded for the active filters (e.g. after
+    // a failed request), so the next effect run must fetch instead of skipping.
+    const loadedKeyRef = useRef<string | null>(`${ALL_ROLLS}\n`);
+
+    // Debounce the search input; an empty query resets immediately.
+    useEffect(() => {
+        const next = query.trim();
+        const timer = window.setTimeout(
+            () => setActiveQuery(next),
+            next ? SEARCH_DEBOUNCE_MS : 0,
+        );
+        return () => window.clearTimeout(timer);
+    }, [query]);
+
+    // Load the first page whenever the committed search or tag changes.
+    useEffect(() => {
+        if (loadedKeyRef.current === requestKey) return;
+
+        const generation = ++generationRef.current;
+        controllerRef.current?.abort();
+        const controller = new AbortController();
+        controllerRef.current = controller;
+
+        loadingRef.current = true;
+        setLoading(true);
+        setError(null);
+
+        fetchPhotos({
+            query: activeQuery,
+            tag: activeTag === ALL_ROLLS ? "" : activeTag,
+            offset: 0,
+            limit: pageSize,
+            signal: controller.signal,
+        })
+            .then((page) => {
+                if (generation !== generationRef.current) return;
+                loadedKeyRef.current = requestKey;
+                setPhotos(page.photos);
+                setHasMore(page.hasMore);
+            })
+            .catch((requestError) => {
+                if (generation !== generationRef.current || isAbortError(requestError)) return;
+                loadedKeyRef.current = null;
+                setPhotos([]);
+                setHasMore(false);
+                setError("reset");
+            })
+            .finally(() => {
+                if (generation !== generationRef.current) return;
+                setLoading(false);
+                loadingRef.current = false;
+            });
+
+        return () => controller.abort();
+    }, [activeQuery, activeTag, pageSize, requestKey, retryToken]);
+
+    // Append the next page. Guarded by `loadingRef` so the sentinel, the button,
+    // and an in-flight request can never overlap.
+    const loadMore = useCallback(async () => {
+        if (loadingRef.current || !hasMore || loadedKeyRef.current !== requestKey) return;
+
+        const generation = generationRef.current;
+        const controller = new AbortController();
+        controllerRef.current = controller;
+
+        loadingRef.current = true;
+        setLoading(true);
+        setError(null);
+
+        try {
+            const page = await fetchPhotos({
+                query: activeQuery,
+                tag: activeTag === ALL_ROLLS ? "" : activeTag,
+                offset: photos.length,
+                limit: pageSize,
+                signal: controller.signal,
+            });
+            if (generation !== generationRef.current) return;
+            setPhotos((current) => {
+                const seen = new Set(current.map((photo) => photo.id));
+                return [...current, ...page.photos.filter((photo) => !seen.has(photo.id))];
+            });
+            setHasMore(page.hasMore);
+        } catch (requestError) {
+            if (generation === generationRef.current && !isAbortError(requestError)) {
+                setError("more");
+            }
+        } finally {
+            if (generation === generationRef.current) {
+                setLoading(false);
+                loadingRef.current = false;
             }
         }
+    }, [activeQuery, activeTag, hasMore, pageSize, photos.length, requestKey]);
 
-        return [...counts.entries()].sort(
-            (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+    // Trigger the next page when the sentinel approaches the viewport. Pause
+    // automatic retries after a failure; the button stays available.
+    useEffect(() => {
+        const node = sentinelRef.current;
+        if (!node || !hasMore || error === "more") return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) void loadMore();
+            },
+            { rootMargin: "800px 0px" },
         );
-    }, [photos]);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [error, hasMore, loadMore]);
 
-    const [activeRoll, setActiveRoll] = useState(ALL_ROLLS);
-    const [ready, setReady] = useState(false);
-    const columns = useMasonryColumns();
+    useEffect(() => () => controllerRef.current?.abort(), []);
 
-    const visible =
-        activeRoll === ALL_ROLLS
-            ? photos
-            : photos.filter((photo) => photo.tags.includes(activeRoll));
-    const columnCount = Math.min(columns, Math.max(visible.length, 1));
+    const columnCount = Math.min(columns, Math.max(photos.length, 1));
+    const firstLoad = loading && photos.length === 0;
 
     return (
         <section aria-label="Photo gallery" className="flex flex-col gap-6 overflow-visible">
-            {rolls.length > 0 && (
-                <div
-                    role="group"
-                    aria-label="Filter photos by tag"
-                    className="flex flex-wrap items-center gap-2"
-                >
-                    <span>
-                        Tags
-                    </span>
+            <div className="flex flex-col gap-3">
+                <Input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search photos…"
+                    aria-label="Search photos"
+                    className="max-w-md"
+                />
 
-                    <FilterChip
-                        label={ALL_ROLLS}
-                        count={photos.length}
-                        active={activeRoll === ALL_ROLLS}
-                        onClick={() => setActiveRoll(ALL_ROLLS)}
-                    />
+                {tags.length > 0 && (
+                    <div
+                        role="group"
+                        aria-label="Filter photos by tag"
+                        className="flex flex-wrap items-center gap-2"
+                    >
+                        <span>Tags</span>
 
-                    {rolls.map(([tag, count]) => (
                         <FilterChip
-                            key={tag}
-                            label={`#${tag}`}
-                            count={count}
-                            active={activeRoll === tag}
-                            onClick={() => setActiveRoll(tag)}
+                            label={ALL_ROLLS}
+                            count={totalPhotos}
+                            active={activeTag === ALL_ROLLS}
+                            onClick={() => setActiveTag(ALL_ROLLS)}
                         />
-                    ))}
-                </div>
-            )}
 
-            {visible.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-surface/40 p-10 text-center">
+                        {tags.map(({ tag, count }) => (
+                            <FilterChip
+                                key={tag}
+                                label={`#${tag}`}
+                                count={count}
+                                active={activeTag === tag}
+                                onClick={() => setActiveTag(tag)}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {error === "reset" && photos.length === 0 ? (
+                <EmptyCard>
+                    <Camera
+                        aria-hidden="true"
+                        className="mx-auto mb-3 size-6 text-muted-foreground"
+                    />
+                    <p className="mx-auto mb-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+                        Couldn&apos;t load photos.
+                    </p>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setRetryToken((token) => token + 1)}
+                    >
+                        Try again
+                    </Button>
+                </EmptyCard>
+            ) : firstLoad ? (
+                <p className="text-sm text-muted-foreground">
+                    {activeQuery ? "Searching photos…" : "Loading photos…"}
+                </p>
+            ) : photos.length === 0 ? (
+                <EmptyCard>
                     <Camera
                         aria-hidden="true"
                         className="mx-auto mb-3 size-6 text-muted-foreground"
                     />
                     <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-                        Nothing on this roll yet. Try another tag, or check
-                        back after the next walk.
+                        {activeQuery
+                            ? `No photos match “${activeQuery}”. Try another search.`
+                            : activeTag !== ALL_ROLLS
+                              ? "Nothing on this roll yet. Try another tag, or check back after the next walk."
+                              : "No photos yet. Mostly because Oud has social anxiety and can't ask people to pose."}
                     </p>
-                </div>
+                </EmptyCard>
             ) : (
-                <MasonryGrid
-                    gap={16}
-                    column={columnCount}
-                    align="stretch"
-                    useResizeObserver
-                    observeChildren
-                    onRenderComplete={() => setReady(true)}
-                    className={cn(
-                        "grid w-full grid-cols-1 items-start gap-4 overflow-visible sm:grid-cols-2 lg:grid-cols-3",
-                        ready ? "visible" : "invisible",
-                    )}
-                >
-                    {visible.map((photo, index) => (
-                        <Link
-                            href={photo.href}
-                            prefetch={false}
-                            style={{
-                                animationDelay: `${150 + Math.min(index, 8) * 75}ms`,
-                            }}
-                            className={cn("group block focus-ring w-full rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
-                            "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
-                            "motion-reduce:hover:border-border hover:shadow-foreground",
-                            "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
-                            "shadow-md shadow-background", photo.featured ? "border-brand/50" : "",
-                            ready && "animate-in fade-in slide-in-from-bottom-4 fill-mode-backwards motion-reduce:animate-none")} key={photo.id}
-                        >
+                <>
+                    <MasonryGrid
+                        gap={16}
+                        column={columnCount}
+                        align="stretch"
+                        useResizeObserver
+                        observeChildren
+                        onRenderComplete={() => setReady(true)}
+                        className={cn(
+                            "grid w-full grid-cols-1 items-start gap-4 overflow-visible sm:grid-cols-2 lg:grid-cols-3",
+                            ready ? "visible" : "invisible",
+                        )}
+                    >
+                        {photos.map((photo, index) => (
+                            <Link
+                                href={photo.href}
+                                prefetch={false}
+                                style={{
+                                    animationDelay: `${150 + Math.min(index, 8) * 75}ms`,
+                                }}
+                                className={cn(
+                                    "group block focus-ring w-full rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
+                                    "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
+                                    "motion-reduce:hover:border-border hover:shadow-foreground",
+                                    "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
+                                    "shadow-md shadow-background",
+                                    photo.featured ? "border-brand/50" : "",
+                                    ready &&
+                                        "animate-in fade-in slide-in-from-bottom-4 fill-mode-backwards motion-reduce:animate-none",
+                                )}
+                                key={photo.id}
+                            >
                                 <div className="relative overflow-hidden rounded-xl">
                                     <Image
                                         src={photo.src}
@@ -187,7 +378,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                             {photo.caption}
                                         </p>
                                     )}
-                                    <Separator className="mt-2"/>
+                                    <Separator className="mt-2" />
                                     {photo.tags.length > 0 && (
                                         <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
                                             {photo.tags.map((tag) => (
@@ -196,11 +387,51 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                         </ul>
                                     )}
                                 </figcaption>
-                        </Link>
-                    ))}
-                </MasonryGrid>
+                            </Link>
+                        ))}
+                    </MasonryGrid>
+
+                    {hasMore ? (
+                        <div className="flex flex-col items-center gap-2 py-4">
+                            {error === "more" && (
+                                <p className="text-sm text-muted-foreground">
+                                    Couldn&apos;t load more photos.
+                                </p>
+                            )}
+                            <div ref={sentinelRef}>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => void loadMore()}
+                                    disabled={loading}
+                                >
+                                    {loading
+                                        ? "Loading…"
+                                        : error === "more"
+                                          ? "Try again"
+                                          : "Load more"}
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="py-4 text-center text-sm text-muted-foreground">
+                            You&apos;ve reached the end.
+                        </p>
+                    )}
+                </>
             )}
+
+            <p role="status" aria-live="polite" className="sr-only">
+                {loading ? (activeQuery ? "Searching photos…" : "Loading photos…") : ""}
+            </p>
         </section>
+    );
+}
+
+function EmptyCard({ children }: { children: ReactNode }) {
+    return (
+        <div className="rounded-2xl border border-dashed border-border bg-surface/40 p-10 text-center">
+            {children}
+        </div>
     );
 }
 
