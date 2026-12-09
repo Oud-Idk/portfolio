@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -24,6 +25,35 @@ export interface GalleryPhoto {
 
 const ALL_ROLLS = "All rolls";
 
+/** Roughly matches the gallery's single/dual/triple-column breakpoints. */
+function getColumnCount() {
+    if (typeof window === "undefined") return 1;
+    if (window.matchMedia("(min-width: 1024px)").matches) return 3;
+    if (window.matchMedia("(min-width: 640px)").matches) return 2;
+    return 1;
+}
+
+function useMasonryColumns() {
+    const [columns, setColumns] = useState(getColumnCount);
+
+    useEffect(() => {
+        const queries = [
+            window.matchMedia("(min-width: 640px)"),
+            window.matchMedia("(min-width: 1024px)"),
+        ];
+        const update = () => setColumns(getColumnCount());
+
+        update();
+        for (const query of queries) query.addEventListener("change", update);
+
+        return () => {
+            for (const query of queries) query.removeEventListener("change", update);
+        };
+    }, []);
+
+    return columns;
+}
+
 export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
     const rolls = useMemo(() => {
         const counts = new Map<string, number>();
@@ -40,11 +70,14 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
     }, [photos]);
 
     const [activeRoll, setActiveRoll] = useState(ALL_ROLLS);
+    const [ready, setReady] = useState(false);
+    const columns = useMasonryColumns();
 
     const visible =
         activeRoll === ALL_ROLLS
             ? photos
             : photos.filter((photo) => photo.tags.includes(activeRoll));
+    const columnCount = Math.min(columns, Math.max(visible.length, 1));
 
     return (
         <section aria-label="Photo gallery" className="flex flex-col gap-6 overflow-visible">
@@ -89,16 +122,31 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                     </p>
                 </div>
             ) : (
-                <div className="-m-3 columns-1 gap-4 p-4 sm:columns-2 lg:columns-3 overflow-visible">
+                <MasonryGrid
+                    gap={16}
+                    column={columnCount}
+                    align="stretch"
+                    useResizeObserver
+                    observeChildren
+                    onRenderComplete={() => setReady(true)}
+                    className={cn(
+                        "grid w-full grid-cols-1 items-start gap-4 overflow-visible sm:grid-cols-2 lg:grid-cols-3",
+                        ready ? "visible" : "invisible",
+                    )}
+                >
                     {visible.map((photo, index) => (
                         <Link
                             href={photo.href}
                             prefetch={false}
-                            className={cn("group block focus-ring mb-4 rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
+                            style={{
+                                animationDelay: `${150 + Math.min(index, 8) * 75}ms`,
+                            }}
+                            className={cn("group block focus-ring w-full rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
                             "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
                             "motion-reduce:hover:border-border hover:shadow-foreground",
                             "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
-                            "shadow-md shadow-background break-inside-avoid", photo.featured ? "border-brand/50" : "")} key={photo.id}
+                            "shadow-md shadow-background", photo.featured ? "border-brand/50" : "",
+                            ready && "animate-in fade-in slide-in-from-bottom-4 fill-mode-backwards motion-reduce:animate-none")} key={photo.id}
                         >
                                 <div className="relative overflow-hidden rounded-xl">
                                     <Image
@@ -150,7 +198,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                 </figcaption>
                         </Link>
                     ))}
-                </div>
+                </MasonryGrid>
             )}
         </section>
     );
