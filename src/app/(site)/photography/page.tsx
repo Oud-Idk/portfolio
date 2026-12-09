@@ -57,14 +57,14 @@ export default async function PhotographyPage() {
     });
 
     return (
-        <div className="relative min-h-screen overflow-hidden text-foreground antialiased">
+        <div className="relative min-h-screen text-foreground antialiased overflow-visible">
             <div
                 aria-hidden="true"
                 className="pointer-events-none fixed inset-0 -z-10
                     bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--color-brand)_20%,transparent),transparent_44%)]"
             />
 
-            <main className="mx-auto flex flex-col gap-4">
+            <main className="mx-auto flex flex-col gap-4 overflow-visible">
                 <Link
                     href="/"
                     prefetch={false}

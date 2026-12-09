@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Camera, Star } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Separator } from "./ui/separator";
 
 export interface GalleryPhoto {
     id: string;
@@ -54,15 +55,15 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             : photos.filter((photo) => photo.tags.includes(activeRoll));
 
     return (
-        <section aria-label="Photo gallery" className="flex flex-col gap-6">
+        <section aria-label="Photo gallery" className="flex flex-col gap-6 overflow-visible">
             {rolls.length > 0 && (
                 <div
                     role="group"
                     aria-label="Filter photos by tag"
                     className="flex flex-wrap items-center gap-2"
                 >
-                    <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                        Rolls
+                    <span>
+                        Tags
                     </span>
 
                     <FilterChip
@@ -96,23 +97,15 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                     </p>
                 </div>
             ) : (
-                <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+                <div className="-m-3 columns-1 gap-4 p-4 sm:columns-2 lg:columns-3 overflow-visible">
                     {visible.map((photo, index) => (
-                        <figure
-                            key={photo.id}
-                            className={cn(
-                                "relative mb-7 break-inside-avoid p-1",
-                                TILTS[index % TILTS.length],
-                            )}
+                        <div
+                            className="group rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out
+                            hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground
+                            motion-reduce:hover:border-border hover:shadow-foreground
+                            hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background
+                            shadow-md shadow-background break-inside-avoid" key={index}
                         >
-                            {photo.featured && (
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -top-2.5 left-1/2 z-10 h-5 w-16 -translate-x-1/2 -rotate-2 rounded-[1px] bg-[#e8d9a8]/90 shadow-sm ring-1 ring-[#c9b77e]/60"
-                                />
-                            )}
-
-                            <div className="group rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground motion-reduce:hover:border-border hover:shadow-foreground hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background shadow-md shadow-background">
                                 <div className="relative overflow-hidden rounded-xl">
                                     <Image
                                         src={photo.src}
@@ -152,17 +145,16 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                             {photo.caption}
                                         </p>
                                     )}
-
+                                    <Separator className="mt-2"/>
                                     {photo.tags.length > 0 && (
-                                        <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-[10px]">
+                                        <ul className="mt-2 flex flex-wrap gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
                                             {photo.tags.map((tag) => (
                                                 <li key={tag}>#{tag}</li>
                                             ))}
                                         </ul>
                                     )}
                                 </figcaption>
-                            </div>
-                        </figure>
+                        </div>
                     ))}
                 </div>
             )}
@@ -184,7 +176,7 @@ function FilterChip({ label, count, active, onClick }: FilterChipProps) {
             onClick={onClick}
             aria-pressed={active}
             className={cn(
-                "focus-ring rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150 hover:-rotate-2",
+                "focus-ring rounded-full border px-3 py-1 text-xs font-medium transition-all duration-150",
                 active
                     ? "border-foreground bg-foreground text-background"
                     : "border-border bg-surface text-muted-foreground hover:bg-surface-elevated hover:text-foreground",
@@ -193,7 +185,7 @@ function FilterChip({ label, count, active, onClick }: FilterChipProps) {
             {label}
             <span
                 className={cn(
-                    "ml-1.5 font-mono text-[10px]",
+                    "ml-1.5 font-mono",
                     active ? "opacity-70" : "opacity-60",
                 )}
             >
