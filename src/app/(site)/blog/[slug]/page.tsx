@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BackLink } from "@/components/BackLink";
 import { Separator } from "@/components/ui/separator";
 import { MarkdownWithToc } from "@oud-idk/markdown";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { getPost, getPosts, imageUrl } from "@/sanity/lib/queries";
 import { readingTime } from "@oud-idk/markdown";
-import { cn } from "cn";
 
 interface BlogPostPageProps {
     params: Promise<{ slug: string }>;
@@ -59,13 +57,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="min-h-screen bg-background text-foreground antialiased">
             <ReadingProgress />
             <main className="mx-auto flex flex-col gap-4">
-                <Link
-                    href="/blog"
-                    prefetch={false}
-                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-w-fit")}
-                >
-                    &lt;- All posts
-                </Link>
+                <BackLink href="/blog">All posts</BackLink>
 
                 <header className="flex flex-col">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">

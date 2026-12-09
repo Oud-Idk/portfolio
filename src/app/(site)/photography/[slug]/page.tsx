@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { BackLink } from "@/components/BackLink";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { getPhoto, getPhotos, imageUrl } from "@/sanity/lib/queries";
 import { photoDimensions, photoHref } from "@/lib/photography";
@@ -80,13 +81,7 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
             />
 
             <main className="mx-auto flex flex-col gap-6">
-                <Link
-                    href="/photography"
-                    prefetch={false}
-                    className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-w-fit")}
-                >
-                    <ArrowLeft /> All photos
-                </Link>
+                <BackLink href="/photography">All photos</BackLink>
 
                 <header className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

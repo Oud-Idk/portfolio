@@ -68,12 +68,12 @@ export async function subscribeToNewsletter(formData: FormData) {
 <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 24px; background: #111111; color: #f2f2f2; border-radius: 12px; border: 1px solid #292929;">
   <img src="${siteUrl}/chonky-boi.png" alt="Chonky boi" width="96" height="96" style="border-radius: 12px; margin: 0 0 16px; display: block;" />
   <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 16px; letter-spacing: -0.5px;">You're on the list!</h1>
-  
+
   <p style="color: #bebebe; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
     Thanks for subscribing to <a href="https://oud-idk.dev" style="color: #f2f2f2; font-weight: 600; text-decoration: underline;">oud-idk.dev</a>.
     You'll get an email whenever I publish a new post. No random spam, just new writing.
   </p>
-  
+
   <p style="color: #bebebe; font-size: 15px; line-height: 1.6; margin: 0 0 28px;">
     See you soon,<br><strong style="color: #f2f2f2;">Oud</strong>
   </p>
@@ -85,16 +85,16 @@ export async function subscribeToNewsletter(formData: FormData) {
       Having second thoughts?
     </p>
 
-    <a href="${unsubscribeUrl}" 
-       style="display: block; 
-              background: #141414; 
-              color: #ff4742; 
-              border: 1px solid #292929; 
-              border-radius: 8px; 
-              padding: 14px 24px; 
-              font-size: 14px; 
-              font-weight: 700; 
-              text-decoration: none; 
+    <a href="${unsubscribeUrl}"
+       style="display: block;
+              background: #141414;
+              color: #ff4742;
+              border: 1px solid #292929;
+              border-radius: 8px;
+              padding: 14px 24px;
+              font-size: 14px;
+              font-weight: 700;
+              text-decoration: none;
               text-align: center;">
       UNSUBSCRIBE
     </a>
@@ -149,7 +149,7 @@ export async function requestUnsubscribe(formData: FormData) {
             from: "Blog <blog@oud-idk.dev>",
             to: [email],
             subject: "Confirm your unsubscribe",
-            text: `Someone asked to stop emails from oud-idk.dev at this address. If that was you, confirm here:\n${unsubscribeUrl}\n\nThis link expires in one hour. If it wasn't you, ignore this email — nothing will change and the link does nothing.`,
+            text: `Someone asked to stop emails from oud-idk.dev at this address. If that was you, confirm here:\n${unsubscribeUrl}\n\nThis link expires in one hour. If it wasn't you, ignore this email, as nothing will change and the link does nothing.`,
             html: `
 <div style="font-family: system-ui, -apple-system, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 24px; background: #111111; color: #f2f2f2; border-radius: 12px; border: 1px solid #292929;">
   <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 16px; letter-spacing: -0.5px;">Confirm unsubscribe</h1>

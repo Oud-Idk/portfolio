@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/BackLink";
 import { UploadPanel } from "@/components/UploadPanel";
-import { buttonVariants } from "@/components/ui/button";
 import { ACCESS_JWT_HEADER, verifyAccessToken } from "@/lib/cloudflare-access";
 
 // Access has to be checked per request, not at build time — the Worker is built
@@ -26,12 +25,7 @@ export default async function UploadsPage() {
 
     return (
         <main className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-            <Link
-                href="/"
-                className={`${buttonVariants({ variant: "ghost", size: "sm" })} max-w-fit`}
-            >
-                &lt;- Home
-            </Link>
+            <BackLink href="/">Home</BackLink>
 
             <header className="flex flex-col gap-2">
                 <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Uploads</h1>

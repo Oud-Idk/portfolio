@@ -1,8 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 
-import { buttonVariants } from "@/components/ui/button";
 import { MarkdownWithToc } from "@oud-idk/markdown";
+import { BackLink } from "@/components/BackLink";
 import { ContactForm } from "@/components/ContactForm";
 
 export const metadata: Metadata = {
@@ -44,13 +43,7 @@ export default async function AboutPage() {
                         bg-size-[16px_16px]
                         mask-[radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"
                 />
-                <Link
-                    href="/"
-                    prefetch={false}
-                    className={`${buttonVariants({ variant: "ghost", size: "sm" })} max-w-fit`}
-                >
-                    &lt;- Home
-                </Link>
+                <BackLink href="/">Home</BackLink>
 
                 {(await MarkdownWithToc({ content: aboutContent }))}
 

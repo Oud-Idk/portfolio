@@ -69,7 +69,7 @@ export function UploadPanel() {
         try {
             await navigator.clipboard.writeText(value);
         } catch {
-            setNotice("Couldn't reach the clipboard — copy it manually.");
+            setNotice("Couldn't reach the clipboard. Copy it manually!");
             return;
         }
         setCopied(id);
@@ -142,7 +142,7 @@ export function UploadPanel() {
                     <CardTitle>Uploads</CardTitle>
                     <CardDescription>
                         Files upload straight to object storage. You are identified by
-                        Cloudflare Access, so there is no secret to paste — or to leak.
+                        Cloudflare Access.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="gap-4">
@@ -158,7 +158,7 @@ export function UploadPanel() {
                             className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-focus-ring disabled:opacity-50"
                         >
                             <option value="auto">
-                                Auto — images &amp; videos public, rest private
+                                Auto: Images &amp; videos public, rest private
                             </option>
                             <option value="media">Force public media</option>
                             <option value="files">Force private file</option>
@@ -248,7 +248,7 @@ function SessionLine({ session }: { session: UploadSession }) {
         return (
             <p className="text-destructive flex items-center gap-2 text-xs font-medium">
                 <TriangleAlert className="size-3.5" />
-                Uploads are disabled — set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD.
+                Uploads are disabled. Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD.
             </p>
         );
     }
@@ -359,7 +359,7 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                     <>
                         <Separator />
                         <p className="text-muted-foreground text-xs">
-                            Private — readable only through a signed link.
+                            Private: readable only through a signed link.
                         </p>
                         {item.shareUrl ? (
                             <CopyField

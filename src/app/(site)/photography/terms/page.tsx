@@ -1,9 +1,7 @@
-import { buttonVariants } from "@/components/ui/button";
+import { BackLink } from "@/components/BackLink";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { MarkdownWithToc } from "@oud-idk/markdown";
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
     title: "Photography Terms",
@@ -121,13 +119,7 @@ Message me with your ID that's written on your card, and provide a short, unique
 export default async function PhotographyPage() {
     return (
         <div>
-            <Link
-                href="/photography"
-                prefetch={false}
-                className={`${buttonVariants({ variant: "ghost", size: "sm" })} max-w-fit`}
-            >
-                <ArrowLeft /> Photography
-            </Link>
+            <BackLink href="/photography">Photography</BackLink>
             <MarkdownWithToc content={TERMS} />
             <PhotographyFooter className="mt-12" />
         </div>

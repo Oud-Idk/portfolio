@@ -1,14 +1,15 @@
-import Link from "next/link";
 import { getPosts, withFeaturedFirst } from "@/sanity/lib/queries";
 
+import { BackLink } from "@/components/BackLink";
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { BlogExplorer } from "@/components/BlogExplorer";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { ArrowUpRight, Rss } from "lucide-react";
 import { MarkdownRenderer } from "@oud-idk/markdown";
+import { Metadata } from "next";
 
-export const metadata = {
+export const metadata: Metadata = {
     title: "Blog",
     description: "Writing on software, web development, and things I learn.",
 };
@@ -19,13 +20,7 @@ export default async function BlogPage() {
     return (
         <div className="min-h-screen text-foreground antialiased">
             <main className="mx-auto flex flex-col gap-8">
-                <Link
-                    href="/"
-                    prefetch={false}
-                    className={`${buttonVariants({ variant: "ghost", size: "sm" })} max-w-fit`}
-                >
-                    &lt;- Home
-                </Link>
+                <BackLink href="/">Home</BackLink>
 
                 <header className="flex flex-col gap-2">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>

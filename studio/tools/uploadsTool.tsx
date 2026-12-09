@@ -71,7 +71,7 @@ export function UploadsTool() {
         try {
             await navigator.clipboard.writeText(value);
         } catch {
-            setNotice("Couldn't reach the clipboard — copy it manually.");
+            setNotice("Couldn't reach the clipboard. Copy it manually!");
             return;
         }
         setCopied(id);
@@ -133,8 +133,7 @@ export function UploadsTool() {
                     </Heading>
                     <Text muted size={1}>
                         Files go straight to object storage over a presigned URL. You are
-                        identified by Cloudflare Access, so there is no secret to paste — or
-                        to leak.
+                        identified by Cloudflare Access, so there is no secret to paste.
                     </Text>
                 </Stack>
 
@@ -167,7 +166,7 @@ export function UploadsTool() {
                                 }}
                             >
                                 <option value="auto">
-                                    Auto — images &amp; videos public, rest private
+                                    Auto: Images &amp; videos public, rest private
                                 </option>
                                 <option value="media">Force public media</option>
                                 <option value="files">Force private file</option>
@@ -270,7 +269,7 @@ function SessionNotice({ session }: { session: UploadSession }) {
         <Card tone="critical" padding={3} radius={2}>
             <Text size={1}>
                 {session.status === "unconfigured"
-                    ? "Uploads are disabled — set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD."
+                    ? "Uploads are disabled. Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD."
                     : "Not authenticated by Cloudflare Access. Check that your Access policy covers /api/uploads/* as well as this page."}
             </Text>
         </Card>
@@ -375,7 +374,7 @@ function ResultCard({ item, copied, onCopy, onShare }: ResultCardProps) {
                 {item.result && item.scope === "files" && (
                     <Stack gap={3}>
                         <Text muted size={1}>
-                            Private — readable only through a signed link.
+                            Private: Readable only through a signed link.
                         </Text>
                         <Text as="code" size={1} style={{ wordBreak: "break-all" }}>
                             {item.result.key}

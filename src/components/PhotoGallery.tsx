@@ -84,7 +84,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                         className="mx-auto mb-3 size-6 text-muted-foreground"
                     />
                     <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">
-                        Nothing on this roll yet. Try another tag — or check
+                        Nothing on this roll yet. Try another tag, or check
                         back after the next walk.
                     </p>
                 </div>
