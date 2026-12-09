@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { PhotoGallery, type GalleryPhoto } from "@/components/PhotoGallery";
 import { getPhotos, imageUrl, type Photo } from "@/sanity/lib/queries";
+import { photoDimensions, photoHref } from "@/lib/photography";
 
 export const metadata: Metadata = {
     title: "Photography",
@@ -17,17 +18,6 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-const FALLBACK_ASPECT_RATIO = 4 / 3;
-
-function photoDimensions(photo: Photo) {
-    const aspectRatio =
-        photo.aspectRatio && photo.aspectRatio > 0
-            ? photo.aspectRatio
-            : FALLBACK_ASPECT_RATIO;
-
-    return { width: 1200, height: Math.round(1200 / aspectRatio) };
-}
-
 function toGalleryPhoto(photo: Photo): GalleryPhoto | null {
     if (!photo.image) return null;
 
@@ -35,6 +25,7 @@ function toGalleryPhoto(photo: Photo): GalleryPhoto | null {
 
     return {
         id: photo._id,
+        href: photoHref(photo),
         src: imageUrl(photo.image, 1200),
         alt: photo.alt,
         title: photo.title,

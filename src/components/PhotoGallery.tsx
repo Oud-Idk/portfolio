@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Camera, Star } from "lucide-react";
 
@@ -9,6 +10,7 @@ import { Separator } from "./ui/separator";
 
 export interface GalleryPhoto {
     id: string;
+    href: string;
     src: string;
     alt: string;
     title: string;
@@ -89,12 +91,14 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
             ) : (
                 <div className="-m-3 columns-1 gap-4 p-4 sm:columns-2 lg:columns-3 overflow-visible">
                     {visible.map((photo, index) => (
-                        <div
-                            className={cn("group mb-4 rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
+                        <Link
+                            href={photo.href}
+                            prefetch={false}
+                            className={cn("group block focus-ring mb-4 rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
                             "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
                             "motion-reduce:hover:border-border hover:shadow-foreground",
                             "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
-                            "shadow-md shadow-background break-inside-avoid", photo.featured ? "border-brand/50" : "")} key={index}
+                            "shadow-md shadow-background break-inside-avoid", photo.featured ? "border-brand/50" : "")} key={photo.id}
                         >
                                 <div className="relative overflow-hidden rounded-xl">
                                     <Image
@@ -144,7 +148,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
                                         </ul>
                                     )}
                                 </figcaption>
-                        </div>
+                        </Link>
                     ))}
                 </div>
             )}

@@ -35,10 +35,12 @@ export interface PostDetail extends Post {
 
 export interface Photo {
     _id: string;
+    slug?: string;
     title: string;
     image?: SanityImageSource;
     alt: string;
     caption?: string;
+    description?: string;
     takenAt?: string;
     tags?: string[];
     featured?: boolean;
@@ -95,10 +97,25 @@ export const PROJECT_QUERY = `*[_type == "project" && slug.current == $slug][0] 
 
 export const PHOTOS_QUERY = `*[_type == "photo"] | order(featured desc, takenAt desc, _createdAt desc) {
   _id,
+  "slug": slug.current,
   title,
   image,
   alt,
   caption,
+  takenAt,
+  tags,
+  featured,
+  "aspectRatio": image.asset->metadata.dimensions.aspectRatio
+}`;
+
+export const PHOTO_QUERY = `*[_type == "photo" && (slug.current == $slug || _id == $slug)][0] {
+  _id,
+  "slug": slug.current,
+  title,
+  image,
+  alt,
+  caption,
+  description,
   takenAt,
   tags,
   featured,
@@ -139,6 +156,15 @@ export async function getPhotos(): Promise<Photo[]> {
     } catch (error) {
         console.warn("Could not fetch photos from Sanity:", error);
         return [];
+    }
+}
+
+export async function getPhoto(slug: string): Promise<Photo | null> {
+    try {
+        return await client.fetch(PHOTO_QUERY, { slug }, { next: { revalidate: 60, tags: ["photos", `photo:${slug}`] } });
+    } catch (error) {
+        console.warn(`Could not fetch photo "${slug}" from Sanity:`, error);
+        return null;
     }
 }
 

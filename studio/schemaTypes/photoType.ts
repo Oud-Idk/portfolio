@@ -12,6 +12,13 @@ export const photoType = defineType({
             validation: (rule) => rule.required(),
         }),
         defineField({
+            name: 'slug',
+            title: 'Slug',
+            type: 'slug',
+            options: { source: 'title', maxLength: 96 },
+            description: 'Used for the photo\'s dedicated page. Falls back to its document id when empty.',
+        }),
+        defineField({
             name: 'image',
             title: 'Image',
             type: 'image',
@@ -30,6 +37,13 @@ export const photoType = defineType({
             title: 'Caption',
             type: 'text',
             rows: 2,
+        }),
+        defineField({
+            name: 'description',
+            title: 'Description',
+            type: 'text',
+            rows: 6,
+            description: 'Optional longer story shown on the photo\'s own page.',
         }),
         defineField({
             name: 'takenAt',

@@ -128,6 +128,11 @@ first and then newest. Add them in the Studio; each one needs an image and
 descriptive alt text. The gallery keeps each photo's original aspect ratio and
 serves it from Sanity's CDN through the existing custom image loader.
 
+Each card links to `/photography/<slug>`. Set a slug in the Studio for a clean
+URL; photos without one fall back to their Sanity document id. The photo page
+shows the full-size image, caption, tags, an optional longer description, and
+previous/next navigation.
+
 ### Analytics
 
 Cloudflare Web Analytics loads from `src/app/layout.tsx` when
