@@ -57,7 +57,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     return (
         <div className="min-h-screen bg-background text-foreground antialiased">
             <ReadingProgress />
-            <main className="mx-auto flex max-w-7xl flex-col gap-4">
+            <main className="mx-auto flex flex-col gap-4">
                 <Link
                     href="/"
                     prefetch={false}

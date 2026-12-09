@@ -18,7 +18,7 @@ export default async function BlogPage() {
 
     return (
         <div className="min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex max-w-7xl flex-col gap-8">
+            <main className="mx-auto flex flex-col gap-8">
                 <Link
                     href="/"
                     prefetch={false}
