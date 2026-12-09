@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { getPhoto, getPhotos, imageUrl } from "@/sanity/lib/queries";
 import { photoDimensions, photoHref } from "@/lib/photography";
 import { cn } from "@/lib/utils";
@@ -184,6 +185,8 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
                         </Link>
                     )}
                 </nav>
+
+                <PhotographyFooter />
             </main>
         </div>
     );

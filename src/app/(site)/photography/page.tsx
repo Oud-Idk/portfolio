@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { PhotoGallery, type GalleryPhoto } from "@/components/PhotoGallery";
+import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { getPhotos, imageUrl, type Photo } from "@/sanity/lib/queries";
 import { photoDimensions, photoHref } from "@/lib/photography";
 
@@ -127,39 +128,7 @@ export default async function PhotographyPage() {
                     <PhotoGallery photos={galleryPhotos} />
                 )}
 
-                <footer className="flex flex-col gap-4 border-t border-border pt-8 text-xs text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
-                    <p className="max-w-3/4 leading-relaxed">
-                        © {new Date().getFullYear()} Oud • Built with Next.js
-                        &amp; Sanity. All rights reserved.
-                        <br />
-                        Subjects are welcome to use their photos for personal
-                        profiles &amp; socials as outlined on their shoot card.
-                    </p>
-                    <div className="flex shrink-0 flex-wrap gap-4 font-mono">
-                        <a
-                            href="https://instagram.com/oud_idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded-xs transition-colors hover:text-foreground focus-ring"
-                        >
-                            Instagram
-                        </a>
-                        <a
-                            href="https://github.com/Oud-Idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded-xs transition-colors hover:text-foreground focus-ring"
-                        >
-                            GitHub
-                        </a>
-                        <a
-                            href="mailto:dayton@oud-idk.dev"
-                            className="rounded-xs transition-colors hover:text-foreground focus-ring"
-                        >
-                            Email
-                        </a>
-                    </div>
-                </footer>
+                <PhotographyFooter />
             </main>
         </div>
     );

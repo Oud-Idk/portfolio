@@ -1,4 +1,5 @@
 import { buttonVariants } from "@/components/ui/button";
+import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { MarkdownWithToc } from "@oud-idk/markdown";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -128,6 +129,7 @@ export default async function PhotographyPage() {
                 <ArrowLeft /> Photography
             </Link>
             <MarkdownWithToc content={TERMS} />
+            <PhotographyFooter className="mt-12" />
         </div>
     )
 }
