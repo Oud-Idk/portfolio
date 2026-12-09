@@ -10,8 +10,9 @@ import { verifySanityWebhook } from "@/lib/sanity-webhook";
  * with triggers on create, update and delete of types "post" and "project",
  * and set the webhook secret in the dashboard's "Secret" field.
  *
- * Search is handled client-side over the posts already fetched from Sanity, so
- * there is no external index to keep in sync.
+ * Search is handled server-side by `/api/posts` against Sanity, so there is no
+ * external index to keep in sync; revalidating the "posts" tag also refreshes
+ * paginated listings and search results.
  */
 export async function POST(request: NextRequest) {
     const rawBody = await request.text();

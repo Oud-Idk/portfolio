@@ -55,6 +55,14 @@ export const postType = defineType({
             initialValue: false,
         }),
         defineField({
+            name: 'hidden',
+            title: 'Hidden',
+            description:
+                'Hides this post from the blog listing, home page, RSS feed, and search. The post stays reachable by direct link.',
+            type: 'boolean',
+            initialValue: false,
+        }),
+        defineField({
             name: 'content',
             title: 'Content (Markdown)',
             type: 'markdown',

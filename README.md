@@ -16,8 +16,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 The public site runs on Cloudflare Workers through
 [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). Sanity Studio is
-deployed separately, blog search runs client-side, and analytics uses Cloudflare
-Web Analytics.
+deployed separately, blog search runs server-side against Sanity, and analytics
+uses Cloudflare Web Analytics.
 
 ### One-time Cloudflare resources
 
@@ -141,8 +141,13 @@ automatically, leave the token empty to avoid double-counting.
 
 ### Search
 
-The blog search box filters the posts already fetched from Sanity in the
-browser.
+The blog listing loads posts in pages from `/api/posts` and appends the next
+page when the reader scrolls near the bottom. The same endpoint runs the search
+query against Sanity with GROQ (`title`, `excerpt`, `author`, `tags`, and
+`content`), so the browser never receives posts marked as hidden and there is no
+separate search index to keep in sync. Search results are ranked by relevance
+(title, then excerpt, author, and content), with featured/newest as tie-breakers;
+requests are debounced and paginated the same way as the unfiltered listing.
 
 ### Rate limiting
 

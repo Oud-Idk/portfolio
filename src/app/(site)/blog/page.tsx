@@ -1,4 +1,4 @@
-import { getPosts, withFeaturedFirst } from "@/sanity/lib/queries";
+import { getPostsPage } from "@/sanity/lib/queries";
 
 import { BackLink } from "@/components/BackLink";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,8 +14,13 @@ export const metadata: Metadata = {
     description: "Writing on software, web development, and things I learn.",
 };
 
+const PAGE_SIZE = 12;
+
 export default async function BlogPage() {
-    const posts = withFeaturedFirst(await getPosts());
+    const initialPage = await getPostsPage({ limit: PAGE_SIZE }).catch((error) => {
+        console.warn("Could not fetch posts from Sanity:", error);
+        return { posts: [], hasMore: false };
+    });
 
     return (
         <div className="min-h-screen text-foreground antialiased">
@@ -42,7 +47,11 @@ export default async function BlogPage() {
 
                 <Separator />
 
-                <BlogExplorer posts={posts} />
+                <BlogExplorer
+                    initialPosts={initialPage.posts}
+                    initialHasMore={initialPage.hasMore}
+                    pageSize={PAGE_SIZE}
+                />
 
                 <Separator />
 
