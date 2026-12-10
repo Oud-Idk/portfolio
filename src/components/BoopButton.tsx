@@ -78,7 +78,7 @@ export function BoopButton() {
                 onContextMenu={(event) => event.preventDefault()}
                 aria-label={`Boop the nose (${count} boop${count === 1 ? "" : "s"} so far)`}
                 className={cn(
-                    "group relative inline-flex size-32 cursor-pointer touch-none items-center justify-center rounded-[2rem] select-none",
+                    "group relative inline-flex size-48 cursor-pointer touch-none items-center justify-center rounded-[2rem] select-none",
                     "drop-shadow-xl sm:size-72 transition-none",
                     "hover:scale-105 active:translate-y-0.75 motion-reduce:transition-none motion-reduce:hover:scale-100",
                     "focus-ring",
@@ -113,7 +113,7 @@ export function BoopButton() {
                     )}
                 />
             </button>
-            <p aria-live="polite" className="text-center text-sm text-muted-foreground">
+            <p aria-live="polite" className="text-center text-sm text-indigo-200">
                 <span className={cn("font-semibold text-foreground", count === 621 ? "text-[#fcb328]" : "")}>
                     {count} boop{count === 1 ? "" : "s"}
                 </span>. <span className={count === 621 ? "text-[#014995]" : ""}>{boopMessage(count)}</span>

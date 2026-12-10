@@ -1,15 +1,13 @@
 import Link from "next/link";
-import { getProjects, getPosts, withFeaturedFirst } from "@/sanity/lib/queries";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Card } from "@/components/ui/card";
-import { ProjectCard } from "@/components/ProjectCard";
 import { MarkdownRenderer } from "@oud-idk/markdown";
 import { TypingQuote } from "@/components/TypingQuote";
 import { ArrowUpRight } from "lucide-react";
-import { SiBluesky, SiGithub, SiInstagram, SiTelegram, SiX, SiYoutube } from "@icons-pack/react-simple-icons";
-import { cn } from "@/lib/utils";
+import { Socials } from "@/components/Socials";
+import { BlogPosts } from "@/components/BlogPosts";
+import { Projects } from "@/components/Projects";
 
 const mainContent = `
 ## Full-Stack Developer
@@ -40,9 +38,6 @@ The best software doesn’t show off. The best one simply works. Whether that me
 `
 
 export default async function Home() {
-    const projects = await getProjects();
-    const recentPosts = withFeaturedFirst(await getPosts()).slice(0, 10);
-
     return (
         <div className="min-h-screen text-foreground antialiased">
             <div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 w-full blur-[90px] h-10 bg-primary/40" />
@@ -90,62 +85,7 @@ export default async function Home() {
 
                         {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4 sm:text-left text-center" }))}
                     </div>
-                    <div className="grid grid-cols-3 sm:flex items-center gap-1 *:flex-1 w-full sm:w-fit">
-                        <a
-                            href="https://github.com/Oud-Idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiGithub/> <ArrowUpRight/>
-                        </a>
-
-                        <a
-                            href="https://instagram.com/oud_idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiInstagram /> <ArrowUpRight/>
-                        </a>
-
-                        <a
-                            href="https://www.youtube.com/@oud-idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiYoutube /> <ArrowUpRight/>
-                        </a>
-
-                        <a
-                            href="https://x.com/oud_idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiX /> <ArrowUpRight/>
-                        </a>
-
-                        <a
-                            href="https://bsky.app/profile/ouded-idk.bsky.social"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiBluesky /> <ArrowUpRight/>
-                        </a>
-
-
-                        <a
-                            href="https://t.me/ouded_idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <SiTelegram /> <ArrowUpRight/>
-                        </a>
-                    </div>
+                    <Socials/>
                 </section>
 
                 {(await MarkdownRenderer({ content: mainContent }))}
@@ -167,19 +107,7 @@ export default async function Home() {
                         </Link>
                     </div>
 
-                    {projects.length === 0 ? (
-                        <Card className="border-dashed p-10 text-center bg-transparent">
-                            <p className="text-sm text-muted-foreground">
-                               No projects... sadly
-                            </p>
-                        </Card>
-                    ) : (
-                        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-                            {projects.map((project, index) => (
-                                <ProjectCard key={project._id} project={project} index={index} />
-                            ))}
-                        </div>
-                    )}
+                    <Projects />
                 </section>
 
                 <Separator />
@@ -188,60 +116,7 @@ export default async function Home() {
 
                 <Separator />
 
-                <section className="flex flex-col gap-6 defer-section">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-bold tracking-tight">Recent Blogs</h2>
-
-                        <Link
-                            href="/blog"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost", size: "sm" })}
-                        >
-                            All posts -&gt;
-                        </Link>
-                    </div>
-
-                    {recentPosts.length === 0 ? (
-                        <Card className="border-dashed p-10 text-center bg-transparent">
-                            <p className="text-sm text-muted-foreground">
-                                No posts yet. Check back soon.
-                            </p>
-                        </Card>
-                    ) : (
-                        <ul className="flex flex-col divide-y divide-border">
-                            {recentPosts.map((post) => (
-                                <li key={post._id} className="flex items-baseline justify-between gap-4 py-3">
-                                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                        <Link
-                                            href={post.slug ? `/blog/${post.slug}` : "/blog"}
-                                            prefetch={false}
-                                            className="text-link hover:text-link-hover underline underline-offset-4 decoration-link/40 hover:decoration-link-hover font-medium transition-colors wrap-break-word break-all focus-ring rounded-xs"
-                                        >
-                                            {post.title}
-                                        </Link>
-                                        {post.featured && (
-                                            <p className="text-sm font-semibold w-fit text-success ml-2">
-                                                Featured
-                                            </p>
-                                        )}
-                                    </div>
-                                    {post.publishedAt && (
-                                        <time
-                                            dateTime={post.publishedAt}
-                                            className="shrink-0 text-xs text-muted-foreground"
-                                        >
-                                            {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                                                year: "numeric",
-                                                month: "short",
-                                                day: "numeric",
-                                            })}
-                                        </time>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                <BlogPosts />
 
                 <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
                     <p>© {new Date().getFullYear()} Oud • Built with Next.js & Sanity</p>
