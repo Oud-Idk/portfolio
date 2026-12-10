@@ -113,7 +113,7 @@ export function BoopButton() {
                     )}
                 />
             </button>
-            <p aria-live="polite" className="text-center text-sm text-indigo-200">
+            <p aria-live="polite" className="text-center text-sm text-purple-500">
                 <span className={cn("font-semibold text-foreground", count === 621 ? "text-[#fcb328]" : "")}>
                     {count} boop{count === 1 ? "" : "s"}
                 </span>. <span className={count === 621 ? "text-[#014995]" : ""}>{boopMessage(count)}</span>
