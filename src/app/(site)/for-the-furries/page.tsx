@@ -30,14 +30,14 @@ export const metadata: Metadata = {
         title: "For the Furries >:3",
         description:
             "The unserious version of this portfolio. Same human, same code, way more fluff.",
-        images: [{ url: "/BoopFrame1.png", width: 1024, height: 1024, alt: ">:3" }],
+        images: [{ url: "/chonky-boi.png", width: 1024, height: 1024, alt: ">:3" }],
     },
     twitter: {
         card: "summary",
         title: "For the Furries >:3",
         description:
             "The unserious version of this portfolio. Same human, same code, way more fluff.",
-        images: ["/BoopFrame1.png"],
+        images: ["/chonky-boi.png"],
     },
 };
 
