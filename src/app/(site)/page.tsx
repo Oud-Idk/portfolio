@@ -246,6 +246,9 @@ export default async function Home() {
                 <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
                     <p>© {new Date().getFullYear()} Oud • Built with Next.js & Sanity</p>
                     <div className="flex gap-4">
+                        <Link href="/for-the-furries" prefetch={false} className="hover:text-foreground">
+                            For the furries &gt;:3
+                        </Link>
                         <a href="https://github.com/Oud-Idk" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
                             GitHub
                         </a>

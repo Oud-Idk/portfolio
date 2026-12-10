@@ -378,3 +378,25 @@ blockquote {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
 }
+
+/* /for-the-furries marquee — the track holds two copies of the list, so
+   translating by -50% loops seamlessly. Decorative copy is aria-hidden;
+   the container carries a static aria-label instead. */
+@keyframes furry-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.furry-marquee-track {
+  animation: furry-marquee 28s linear infinite;
+}
+
+.furry-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .furry-marquee-track {
+    animation: none;
+  }
+}
