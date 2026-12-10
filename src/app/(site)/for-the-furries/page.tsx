@@ -77,7 +77,7 @@ const CARDS = [
 export default async function ForTheFurriesPage() {
     return (
         <div className="min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex flex-col gap-10 bg-gray-900">
+            <main className="mx-auto flex flex-col gap-10">
                 <BackLink href="/" className="max-w-fit">
                     TOO MUCH FLUFF!!!
                 </BackLink>
