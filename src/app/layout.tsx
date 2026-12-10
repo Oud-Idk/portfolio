@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     ),
     title: {
         default: "Dayton Glenn Japaryo - Full-Stack Software Engineer",
-        template: "%s - Dayton Japaryo",
+        template: "%s - Oud",
     },
     description:
         "Full-stack engineer building fast, accessible web applications. React, Next.js, TypeScript, Node.js, Rust, and PostgreSQL.",
