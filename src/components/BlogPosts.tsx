@@ -6,7 +6,7 @@ import { getPosts, withFeaturedFirst } from "@/sanity/lib/queries";
 export const BlogPosts = async () => {
     const recentPosts = withFeaturedFirst(await getPosts()).slice(0, 10);
 
-    return <section className="flex flex-col gap-6 defer-section">
+    return <section className="flex flex-col defer-section">
         <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold tracking-tight">Recent Blogs</h2>
 

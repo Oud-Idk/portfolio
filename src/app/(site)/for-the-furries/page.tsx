@@ -77,13 +77,13 @@ const CARDS = [
 export default async function ForTheFurriesPage() {
     return (
         <div className="min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex flex-col gap-10">
+            <main className="mx-auto flex flex-col gap-4">
                 <BackLink href="/" className="max-w-fit">
                     TOO MUCH FLUFF!!!
                 </BackLink>
                 <div className="flex flex-col-reverse sm:flex-row gap-16 items-center">
                     <div>
-                        <p className="text-4xl font-extrabold mb-4 text-blue-500">Oh, hello there!</p>
+                        <h1 className="text-4xl font-extrabold mb-4 text-blue-500">Oh, hello there!</h1>
                         <p className="bg-[linear-gradient(90deg,rgba(255,0,0,1)_0%,rgba(255,154,0,1)_10%,rgba(208,222,33,1)_20%,rgba(79,220,74,1)_30%,rgba(63,218,216,1)_40%,rgba(47,201,226,1)_50%,rgba(28,127,238,1)_60%,rgba(95,80,242,1)_70%,rgba(186,80,248,1)_80%,rgba(251,7,217,1)_90%,rgba(255,0,0,1)_100%)] bg-clip-text text-transparent">Wasn&apos;t expecing u here. Anyhow, you discovered the *furry* page! Here, you escape from the minimalism and shits. You know, the <Link href="/" className="text-blue-500 hover:underline">previous page</Link> was way too fucking corporate and for the HR, so I made this page for THE FURRIES!!!</p>
                         <p className="mt-4 text-red-500">Do not accuse me of vibe coding. I will leave out typos and dubious grammar mistakes that an LLM won&quot;t make.</p>
                     </div>
@@ -98,7 +98,7 @@ export default async function ForTheFurriesPage() {
                 <Separator/>
                 <BoopButton />
                 <div>
-                    <h2 className="text-4xl font-extrabold mb-4 text-green-500">Who am I?</h2>
+                    <h2 className="text-4xl font-extrabold text-green-500">Who am I?</h2>
                     <p>I am <span className="text-2xl font-bold">Oud</span>; ur local fuwwy uwu. Who also so happens to write memory-safe, blazingly fast shenanigans <span className="text-lime-500 italic">utilizing </span><span className="text-muted-foreground text-sm">(better word is <span className="italic">use</span>)</span> zero-cost abstractions.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -115,13 +115,13 @@ export default async function ForTheFurriesPage() {
                 </div>
                 <Separator />
                 <div>
-                    <h1 className="text-5xl font-bold text-red-500">Projects</h1>
-                    <p>Literally just copy pasted from my main page</p>
+                    <h1 className="text-5xl font-bold text-red-500 mb-2">Projects</h1>
+                    <p className="mb-4">Literally just copy pasted from my main page</p>
                     <Projects/>
                 </div>
                 <div>
-                    <h1 className="text-5xl font-bold text-amber-500">Blog Posts</h1>
-                    <p>Also Literally just copy pasted from my main page</p>
+                    <h1 className="text-5xl font-bold text-amber-500 mb-2">Blog Posts</h1>
+                    <p className="mb-4">Also Literally just copy pasted from my main page</p>
                     <BlogPosts />
                 </div>
 
