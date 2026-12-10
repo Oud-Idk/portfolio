@@ -4,6 +4,7 @@ import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { PrideEasterEgg } from "@/components/PrideEasterEgg";
 import { ReactNode } from "react";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
         <ThemeProvider>
             {children}
+            <PrideEasterEgg />
         </ThemeProvider>
         {/*
          * Cloudflare Web Analytics. If the zone has automatic injection

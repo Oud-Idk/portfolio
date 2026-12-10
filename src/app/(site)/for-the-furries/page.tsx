@@ -48,9 +48,6 @@ export const metadata: Metadata = {
     },
 };
 
-const RAINBOW =
-    "bg-[linear-gradient(90deg,var(--color-danger),var(--color-warning),var(--color-success),var(--color-info),var(--primary))]";
-
 const TRANSLATIONS = [
     {
         professional: "\"Full-stack Developer\"",
@@ -74,7 +71,7 @@ const TRANSLATIONS = [
     },
     {
         professional: "\"Photography\"",
-        furry: "take pictures of people on the street. and occasionaly uppies.",
+        furry: "take pictures of people on the street. and occasionally uppies.",
 
     }
 ] as const;
@@ -270,7 +267,7 @@ export default async function ForTheFurriesPage() {
                 <section className="flex flex-col gap-6 defer-section" aria-labelledby="blog-heading">
                     <div className="flex items-center justify-between">
                         <h2 id="blog-heading" className="text-xl font-bold tracking-tight sm:text-2xl">
-                            ramblings from the dog park
+                            my barks. WOOF!
                         </h2>
                         <Link href="/blog" prefetch={false} className={buttonVariants({ variant: "ghost", size: "sm" })}>
                             all posts -&gt;

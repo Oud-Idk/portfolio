@@ -400,3 +400,80 @@ blockquote {
     animation: none;
   }
 }
+
+/* PrideEasterEgg bar — animated pride gradient, shown when the visitor
+   types "gay". Scrolls horizontally so the stripes keep moving. */
+@keyframes pride-scroll {
+  from { background-position-x: 0; }
+  to { background-position-x: 200vw; }
+}
+
+.pride-bar {
+  background-image: linear-gradient(
+    90deg,
+    #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982,
+    #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982
+  );
+  background-size: 200vw 100%;
+  animation: pride-scroll 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pride-bar {
+    animation: none;
+  }
+}
+
+/* Escalating chaos past level 1: paw-print rain + banner shake. Particles
+   are never spawned for reduced-motion users (see PrideEasterEgg), and the
+   shake is motion-safe-only at the call site. */
+@keyframes pride-fall {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(115vh) rotate(var(--pride-spin, 360deg)); }
+}
+
+.pride-particle {
+  animation-name: pride-fall;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes pride-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1px, -1px) rotate(0.4deg); }
+  50% { transform: translate(-1px, 1px) rotate(-0.4deg); }
+  75% { transform: translate(1px, 1px); }
+}
+
+/* Level 2+: rainbow selection + scrollbar. Toggled via the .pride-mode
+   class PrideEasterEgg puts on <html> while active. */
+@keyframes pride-select {
+  0% { background-color: #e40303; }
+  20% { background-color: #ff8c00; }
+  40% { background-color: #ffed00; }
+  60% { background-color: #008026; }
+  80% { background-color: #24408e; }
+  100% { background-color: #732982; }
+}
+
+html.pride-mode {
+  scrollbar-color: #e40303 #732982;
+}
+
+html.pride-mode ::selection {
+  color: #fff;
+  animation: pride-select 1.2s steps(1) infinite;
+}
+
+html.pride-mode ::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(
+    180deg, #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.pride-mode ::selection {
+    animation: none;
+    background-color: #732982;
+  }
+}
