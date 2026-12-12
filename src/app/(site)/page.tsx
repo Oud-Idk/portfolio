@@ -41,14 +41,6 @@ export default async function Home() {
     return (
         <div className="min-h-screen text-foreground antialiased">
             <div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 w-full blur-[90px] h-10 bg-primary/40" />
-
-            <div
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-0 -z-10 h-full w-full opacity-70
-                bg-[radial-gradient(var(--color-border)_1px,transparent_1px)]
-                bg-size-[16px_16px]
-                mask-[radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"
-            />
             <main className="mx-auto flex flex-col gap-8">
                 <section className="flex flex-col items-start gap-2">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
