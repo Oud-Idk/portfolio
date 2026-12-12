@@ -15,7 +15,12 @@ const DEFAULT_LIMIT = 9;
 const MAX_LIMIT = 50;
 const MAX_FILTER_TAGS = 12;
 
-function parseInteger(value: string | null, fallback: number, min: number, max: number): number {
+function parseInteger(
+    value: string | null,
+    fallback: number,
+    min: number,
+    max: number,
+): number {
     const parsed = Number.parseInt(value ?? "", 10);
     if (!Number.isFinite(parsed)) return fallback;
     return Math.min(Math.max(parsed, min), max);
@@ -33,10 +38,14 @@ function parseFilters(searchParams: URLSearchParams) {
     ].slice(0, MAX_FILTER_TAGS);
 
     const tagModeParam = searchParams.get("match") ?? "";
-    const tagMode: PhotoTagMode = isPhotoTagMode(tagModeParam) ? tagModeParam : "any";
+    const tagMode: PhotoTagMode = isPhotoTagMode(tagModeParam)
+        ? tagModeParam
+        : "any";
 
     const orientationParam = searchParams.get("orientation") ?? "";
-    const orientation: PhotoOrientation | "" = isPhotoOrientation(orientationParam)
+    const orientation: PhotoOrientation | "" = isPhotoOrientation(
+        orientationParam,
+    )
         ? orientationParam
         : "";
 
@@ -63,7 +72,12 @@ function parseFilters(searchParams: URLSearchParams) {
 export async function GET(request: NextRequest) {
     const { searchParams } = request.nextUrl;
     const filters = parseFilters(searchParams);
-    const limit = parseInteger(searchParams.get("limit"), DEFAULT_LIMIT, 1, MAX_LIMIT);
+    const limit = parseInteger(
+        searchParams.get("limit"),
+        DEFAULT_LIMIT,
+        1,
+        MAX_LIMIT,
+    );
     const offset = parseInteger(searchParams.get("offset"), 0, 0, 100_000);
 
     try {
@@ -76,6 +90,9 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ photos, hasMore: page.hasMore });
     } catch (error) {
         console.error("Could not load photos:", error);
-        return NextResponse.json({ error: "Photos are unavailable right now." }, { status: 502 });
+        return NextResponse.json(
+            { error: "Photos are unavailable right now." },
+            { status: 502 },
+        );
     }
 }

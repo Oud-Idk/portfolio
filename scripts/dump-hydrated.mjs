@@ -9,59 +9,63 @@ const path = process.argv[3] ?? "/projects/homework-app";
 const wanted = process.argv[4] ?? "pre";
 
 const freePort = await new Promise((res) => {
-  const s = net.createServer();
-  s.listen(0, () => {
-    const p = s.address().port;
-    s.close(() => res(p));
-  });
+    const s = net.createServer();
+    s.listen(0, () => {
+        const p = s.address().port;
+        s.close(() => res(p));
+    });
 });
 
 const chrome = spawn("chromium", [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-gpu",
-  `--remote-debugging-port=${freePort}`,
-  "--user-data-dir=/tmp/opencode/cdp-profile",
-  "about:blank",
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${freePort}`,
+    "--user-data-dir=/tmp/opencode/cdp-profile",
+    "about:blank",
 ]);
 chrome.stderr.on("data", () => {});
 
 const waitForCdp = async () => {
-  for (let i = 0; i < 100; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${freePort}/json/version`);
-      if (r.ok) return (await r.json()).webSocketDebuggerUrl;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error("devtools never came up");
+    for (let i = 0; i < 100; i++) {
+        try {
+            const r = await fetch(`http://127.0.0.1:${freePort}/json/version`);
+            if (r.ok) return (await r.json()).webSocketDebuggerUrl;
+        } catch {}
+        await new Promise((r) => setTimeout(r, 100));
+    }
+    throw new Error("devtools never came up");
 };
 
 const wsUrl = await waitForCdp();
-const { WebSocket } = await import("node:worker_threads").then(() => globalThis);
+const { WebSocket } = await import("node:worker_threads").then(
+    () => globalThis,
+);
 const ws = new WebSocket(wsUrl);
 await new Promise((r) => ws.addEventListener("open", r, { once: true }));
 
 let id = 0;
 const pending = new Map();
 ws.addEventListener("message", (e) => {
-  const msg = JSON.parse(e.data);
-  if (msg.id && pending.has(msg.id)) {
-    pending.get(msg.id)(msg);
-    pending.delete(msg.id);
-  }
+    const msg = JSON.parse(e.data);
+    if (msg.id && pending.has(msg.id)) {
+        pending.get(msg.id)(msg);
+        pending.delete(msg.id);
+    }
 });
 const send = (method, params = {}, sessionId) =>
-  new Promise((res) => {
-    const n = ++id;
-    pending.set(n, res);
-    ws.send(JSON.stringify({ id: n, method, params, sessionId }));
-  });
+    new Promise((res) => {
+        const n = ++id;
+        pending.set(n, res);
+        ws.send(JSON.stringify({ id: n, method, params, sessionId }));
+    });
 
-const { result: target } = await send("Target.createTarget", { url: "about:blank" });
+const { result: target } = await send("Target.createTarget", {
+    url: "about:blank",
+});
 const { result: attach } = await send("Target.attachToTarget", {
-  targetId: target.targetId,
-  flatten: true,
+    targetId: target.targetId,
+    flatten: true,
 });
 const s = attach.sessionId;
 
@@ -85,9 +89,9 @@ const expr = `(() => {
   });
 })()`;
 const { result } = await send(
-  "Runtime.evaluate",
-  { expression: expr, returnByValue: true },
-  s,
+    "Runtime.evaluate",
+    { expression: expr, returnByValue: true },
+    s,
 );
 console.log(result.result.value ?? JSON.stringify(result));
 

@@ -28,10 +28,12 @@ export default async function UploadsPage() {
             <BackLink href="/">Home</BackLink>
 
             <header className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Uploads</h1>
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Uploads
+                </h1>
                 <p className="text-lg leading-relaxed text-muted-foreground">
-                    Push a poster, image, or video to object storage and copy the URL or
-                    markdown it hands back.
+                    Push a poster, image, or video to object storage and copy
+                    the URL or markdown it hands back.
                 </p>
             </header>
 

@@ -15,7 +15,13 @@ import type { Project } from "@/sanity/lib/queries";
 import { ArrowUpRight } from "lucide-react";
 import { MarkdownRenderer } from "@oud-idk/markdown";
 
-export function ProjectCard({ project, index }: { project: Project; index: number }) {
+export function ProjectCard({
+    project,
+    index,
+}: {
+    project: Project;
+    index: number;
+}) {
     return (
         <Card
             style={{ animationDelay: `${150 + Math.min(index, 8) * 75}ms` }}
@@ -42,14 +48,21 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                     )}
                 </CardTitle>
                 <CardDescription>
-                    <MarkdownRenderer content={project.summary || "No description provided."} className="-my-4 text-sm" />
+                    <MarkdownRenderer
+                        content={project.summary || "No description provided."}
+                        className="-my-4 text-sm"
+                    />
                 </CardDescription>
             </CardHeader>
 
             <CardContent>
                 <div className="flex flex-wrap gap-1.5">
                     {project.tags?.map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-xs font-normal">
+                        <Badge
+                            key={tag}
+                            variant="secondary"
+                            className="text-xs font-normal"
+                        >
                             {tag}
                         </Badge>
                     ))}
@@ -61,7 +74,10 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                     <Link
                         href={`/projects/${project.slug}`}
                         prefetch={false}
-                        className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                        })}
                     >
                         Write-up -&gt;
                     </Link>
@@ -71,7 +87,10 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                        })}
                     >
                         Code
                     </a>
@@ -81,7 +100,10 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={buttonVariants({ variant: "default", size: "sm" })}
+                        className={buttonVariants({
+                            variant: "default",
+                            size: "sm",
+                        })}
                     >
                         Live Demo <ArrowUpRight />
                     </a>

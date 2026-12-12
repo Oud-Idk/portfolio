@@ -72,9 +72,9 @@ function env(name: string): string {
 export function isS3Configured(): boolean {
     return Boolean(
         env("S3_ENDPOINT") &&
-            env("S3_BUCKET") &&
-            env("S3_ACCESS_KEY_ID") &&
-            env("S3_SECRET_ACCESS_KEY"),
+        env("S3_BUCKET") &&
+        env("S3_ACCESS_KEY_ID") &&
+        env("S3_SECRET_ACCESS_KEY"),
     );
 }
 
@@ -273,7 +273,10 @@ export async function presignUpload(input: {
  * one place R2 guarantees the header, and it also covers reads that never go
  * through this function.
  */
-export async function presignDownload(key: string, scope: UploadScope = "files"): Promise<string> {
+export async function presignDownload(
+    key: string,
+    scope: UploadScope = "files",
+): Promise<string> {
     return presign({
         method: "GET",
         bucket: bucketFor(scope),

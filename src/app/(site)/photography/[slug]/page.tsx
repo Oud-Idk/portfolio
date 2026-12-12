@@ -25,7 +25,9 @@ export async function generateStaticParams() {
         .map((photo) => ({ slug: photo.slug ?? photo._id }));
 }
 
-export async function generateMetadata({ params }: PhotoPageProps): Promise<Metadata> {
+export async function generateMetadata({
+    params,
+}: PhotoPageProps): Promise<Metadata> {
     const { slug } = await params;
     const photo = await getPhoto(slug);
 
@@ -46,7 +48,14 @@ export async function generateMetadata({ params }: PhotoPageProps): Promise<Meta
             description,
             publishedTime: photo.takenAt,
             images: photo.image
-                ? [{ url: imageUrl(photo.image, 1600), width, height, alt: photo.alt }]
+                ? [
+                      {
+                          url: imageUrl(photo.image, 1600),
+                          width,
+                          height,
+                          alt: photo.alt,
+                      },
+                  ]
                 : undefined,
         },
         twitter: {
@@ -69,7 +78,8 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
     const key = photo.slug ?? photo._id;
     const index = photos.findIndex((item) => (item.slug ?? item._id) === key);
     const previous = index > 0 ? photos[index - 1] : undefined;
-    const next = index >= 0 && index < photos.length - 1 ? photos[index + 1] : undefined;
+    const next =
+        index >= 0 && index < photos.length - 1 ? photos[index + 1] : undefined;
     const takenAt = photo.takenAt ? new Date(photo.takenAt) : null;
 
     return (
@@ -105,7 +115,10 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
                     <div className="flex flex-wrap items-center gap-3">
                         {photo.featured && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-background">
-                                <Star aria-hidden="true" className="size-3 fill-current" />
+                                <Star
+                                    aria-hidden="true"
+                                    className="size-3 fill-current"
+                                />
                                 featured
                             </span>
                         )}

@@ -52,7 +52,11 @@ export function BlogCard({ post, index }: { post: Post; index: number }) {
             <CardContent>
                 <div className="flex flex-wrap gap-1.5">
                     {post.tags?.map((tag) => (
-                        <Badge key={tag} variant="secondary" className="text-xs font-normal">
+                        <Badge
+                            key={tag}
+                            variant="secondary"
+                            className="text-xs font-normal"
+                        >
                             {tag}
                         </Badge>
                     ))}
@@ -65,18 +69,24 @@ export function BlogCard({ post, index }: { post: Post; index: number }) {
                         dateTime={post.publishedAt}
                         className="text-xs text-muted-foreground"
                     >
-                        {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                        })}
+                        {new Date(post.publishedAt).toLocaleDateString(
+                            "en-US",
+                            {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric",
+                            },
+                        )}
                     </time>
                 )}
                 {post.slug && (
                     <Link
                         href={`/blog/${post.slug}`}
                         prefetch={false}
-                        className={buttonVariants({ variant: "ghost", size: "sm" })}
+                        className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                        })}
                     >
                         Read -&gt;
                     </Link>

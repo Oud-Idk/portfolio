@@ -35,7 +35,7 @@ const otherContent = `
 > *"Simplicity is prerequisite for reliability."* - Edsger W. Dijkstra
 
 The best software doesn’t show off. The best one simply works. Whether that means a dashboard, a company profile, or a portfolio, my goal is to deliver intuitive tools that respect your users' time.
-`
+`;
 
 export default async function Home() {
     return (
@@ -83,27 +83,35 @@ export default async function Home() {
                             </Link>
                         </div>
 
-                        {(await MarkdownRenderer({ content: "Or email `dayton@oud-idk.dev`", className: "-my-4 sm:text-left text-center" }))}
+                        {await MarkdownRenderer({
+                            content: "Or email `dayton@oud-idk.dev`",
+                            className: "-my-4 sm:text-left text-center",
+                        })}
                     </div>
-                    <Socials/>
+                    <Socials />
                 </section>
 
-                {(await MarkdownRenderer({ content: mainContent }))}
+                {await MarkdownRenderer({ content: mainContent })}
 
                 <Separator />
 
                 <section className="flex flex-col gap-6 defer-section">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h2 className="text-xl font-bold tracking-tight">Some Projects</h2>
+                            <h2 className="text-xl font-bold tracking-tight">
+                                Some Projects
+                            </h2>
                         </div>
 
                         <Link
                             href="/admin/uploads"
                             prefetch={false}
-                            className={buttonVariants({ variant: "ghost", size: "sm" })}
+                            className={buttonVariants({
+                                variant: "ghost",
+                                size: "sm",
+                            })}
                         >
-                            Uploads <ArrowUpRight/>
+                            Uploads <ArrowUpRight />
                         </Link>
                     </div>
 
@@ -112,27 +120,44 @@ export default async function Home() {
 
                 <Separator />
 
-                {(await MarkdownRenderer({ content: otherContent, className: "defer-section" }))}
+                {await MarkdownRenderer({
+                    content: otherContent,
+                    className: "defer-section",
+                })}
 
                 <Separator />
 
                 <BlogPosts />
 
                 <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
-                    <p>© {new Date().getFullYear()} Oud • Built with Next.js & Sanity</p>
+                    <p>
+                        © {new Date().getFullYear()} Oud • Built with Next.js &
+                        Sanity
+                    </p>
                     <div className="flex gap-4">
-                        <Link href="/for-the-furries" prefetch={false} className="hover:text-foreground">
+                        <Link
+                            href="/for-the-furries"
+                            prefetch={false}
+                            className="hover:text-foreground"
+                        >
                             For the furries &gt;:3
                         </Link>
-                        <a href="https://github.com/Oud-Idk" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                        <a
+                            href="https://github.com/Oud-Idk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-foreground"
+                        >
                             GitHub
                         </a>
-                        <a href="mailto:dayton@oud-idk.dev" className="hover:text-foreground">
+                        <a
+                            href="mailto:dayton@oud-idk.dev"
+                            className="hover:text-foreground"
+                        >
                             Email
                         </a>
                     </div>
                 </footer>
-
             </main>
         </div>
     );

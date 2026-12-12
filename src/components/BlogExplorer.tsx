@@ -35,10 +35,12 @@ async function fetchPosts(
     if (query) params.set("q", query);
 
     const response = await fetch(`/api/posts?${params.toString()}`, { signal });
-    if (!response.ok) throw new Error(`Posts request failed with ${response.status}`);
+    if (!response.ok)
+        throw new Error(`Posts request failed with ${response.status}`);
 
     const data = (await response.json()) as Partial<PostsResponse>;
-    if (!Array.isArray(data.posts)) throw new Error("Posts response was malformed");
+    if (!Array.isArray(data.posts))
+        throw new Error("Posts response was malformed");
 
     return { posts: data.posts, hasMore: data.hasMore === true };
 }
@@ -99,7 +101,11 @@ export function BlogExplorer({
                 setHasMore(page.hasMore);
             })
             .catch((requestError) => {
-                if (generation !== generationRef.current || isAbortError(requestError)) return;
+                if (
+                    generation !== generationRef.current ||
+                    isAbortError(requestError)
+                )
+                    return;
                 loadedQueryRef.current = null;
                 setPosts([]);
                 setHasMore(false);
@@ -117,7 +123,12 @@ export function BlogExplorer({
     // Append the next page. Guarded by `loadingRef` so the sentinel, the
     // button, and an in-flight request can never overlap.
     const loadMore = useCallback(async () => {
-        if (loadingRef.current || !hasMore || loadedQueryRef.current !== activeQuery) return;
+        if (
+            loadingRef.current ||
+            !hasMore ||
+            loadedQueryRef.current !== activeQuery
+        )
+            return;
 
         const generation = generationRef.current;
         const controller = new AbortController();
@@ -128,15 +139,26 @@ export function BlogExplorer({
         setError(null);
 
         try {
-            const page = await fetchPosts(activeQuery, posts.length, pageSize, controller.signal);
+            const page = await fetchPosts(
+                activeQuery,
+                posts.length,
+                pageSize,
+                controller.signal,
+            );
             if (generation !== generationRef.current) return;
             setPosts((current) => {
                 const seen = new Set(current.map((post) => post._id));
-                return [...current, ...page.posts.filter((post) => !seen.has(post._id))];
+                return [
+                    ...current,
+                    ...page.posts.filter((post) => !seen.has(post._id)),
+                ];
             });
             setHasMore(page.hasMore);
         } catch (requestError) {
-            if (generation === generationRef.current && !isAbortError(requestError)) {
+            if (
+                generation === generationRef.current &&
+                !isAbortError(requestError)
+            ) {
                 setError("more");
             }
         } finally {
@@ -155,7 +177,8 @@ export function BlogExplorer({
 
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) void loadMore();
+                if (entries.some((entry) => entry.isIntersecting))
+                    void loadMore();
             },
             { rootMargin: "600px 0px" },
         );
@@ -204,7 +227,11 @@ export function BlogExplorer({
                 <>
                     <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
                         {posts.map((post, index) => (
-                            <BlogCard key={post._id} post={post} index={index} />
+                            <BlogCard
+                                key={post._id}
+                                post={post}
+                                index={index}
+                            />
                         ))}
                     </div>
 
@@ -238,7 +265,11 @@ export function BlogExplorer({
             )}
 
             <p role="status" aria-live="polite" className="sr-only">
-                {loading ? (activeQuery ? "Searching posts…" : "Loading posts…") : ""}
+                {loading
+                    ? activeQuery
+                        ? "Searching posts…"
+                        : "Loading posts…"
+                    : ""}
             </p>
         </div>
     );

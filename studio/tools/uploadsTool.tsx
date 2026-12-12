@@ -63,7 +63,9 @@ export function UploadsTool() {
 
     const patch = useCallback((id: string, changes: Partial<Item>) => {
         setItems((prev) =>
-            prev.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+            prev.map((item) =>
+                item.id === id ? { ...item, ...changes } : item,
+            ),
         );
     }, []);
 
@@ -98,14 +100,19 @@ export function UploadsTool() {
 
             for (const item of queued) {
                 try {
-                    const result = await uploadFile(item.file, item.scope, (fraction) =>
-                        patch(item.id, { progress: fraction }),
+                    const result = await uploadFile(
+                        item.file,
+                        item.scope,
+                        (fraction) => patch(item.id, { progress: fraction }),
                     );
                     patch(item.id, { status: "done", progress: 1, result });
                 } catch (error) {
                     patch(item.id, {
                         status: "error",
-                        error: error instanceof Error ? error.message : "Upload failed.",
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : "Upload failed.",
                     });
                 }
             }
@@ -116,10 +123,15 @@ export function UploadsTool() {
     async function requestShareLink(item: Item) {
         if (!item.result) return;
         try {
-            patch(item.id, { shareUrl: await createShareLink(item.result.key) });
+            patch(item.id, {
+                shareUrl: await createShareLink(item.result.key),
+            });
         } catch (error) {
             patch(item.id, {
-                error: error instanceof Error ? error.message : "Could not create a link.",
+                error:
+                    error instanceof Error
+                        ? error.message
+                        : "Could not create a link.",
             });
         }
     }
@@ -132,8 +144,9 @@ export function UploadsTool() {
                         Uploads
                     </Heading>
                     <Text muted size={1}>
-                        Files go straight to object storage over a presigned URL. You are
-                        identified by Cloudflare Access, so there is no secret to paste.
+                        Files go straight to object storage over a presigned
+                        URL. You are identified by Cloudflare Access, so there
+                        is no secret to paste.
                     </Text>
                 </Stack>
 
@@ -152,7 +165,9 @@ export function UploadsTool() {
                                 value={scopeMode}
                                 disabled={!ready}
                                 onChange={(e) =>
-                                    setScopeMode(e.currentTarget.value as ScopeMode)
+                                    setScopeMode(
+                                        e.currentTarget.value as ScopeMode,
+                                    )
                                 }
                                 style={{
                                     width: "100%",
@@ -166,10 +181,15 @@ export function UploadsTool() {
                                 }}
                             >
                                 <option value="auto">
-                                    Auto: Images &amp; videos public, rest private
+                                    Auto: Images &amp; videos public, rest
+                                    private
                                 </option>
-                                <option value="media">Force public media</option>
-                                <option value="files">Force private file</option>
+                                <option value="media">
+                                    Force public media
+                                </option>
+                                <option value="files">
+                                    Force private file
+                                </option>
                             </select>
                         </Stack>
 
@@ -195,7 +215,9 @@ export function UploadsTool() {
                             onDrop={(event: React.DragEvent) => {
                                 event.preventDefault();
                                 setDragging(false);
-                                void handleFiles(Array.from(event.dataTransfer.files));
+                                void handleFiles(
+                                    Array.from(event.dataTransfer.files),
+                                );
                             }}
                         >
                             <Stack gap={3}>
@@ -203,7 +225,8 @@ export function UploadsTool() {
                                     Drop files, or click to choose
                                 </Text>
                                 <Text muted size={1}>
-                                    Videos up to 200&nbsp;MB · other files up to 100&nbsp;MB
+                                    Videos up to 200&nbsp;MB · other files up to
+                                    100&nbsp;MB
                                 </Text>
                             </Stack>
                         </Card>
@@ -213,7 +236,9 @@ export function UploadsTool() {
                             multiple
                             hidden
                             onChange={(event) => {
-                                const files = Array.from(event.target.files ?? []);
+                                const files = Array.from(
+                                    event.target.files ?? [],
+                                );
                                 event.target.value = "";
                                 void handleFiles(files);
                             }}
@@ -246,7 +271,8 @@ function SessionNotice({ session }: { session: UploadSession }) {
     if (session.status === "authenticated") {
         return (
             <Text muted size={1}>
-                Signed in{session.email ? ` as ${session.email}` : ""} via Cloudflare Access.
+                Signed in{session.email ? ` as ${session.email}` : ""} via
+                Cloudflare Access.
                 {session.logoutUrl ? (
                     <>
                         {" "}
@@ -291,16 +317,25 @@ function ResultCard({ item, copied, onCopy, onShare }: ResultCardProps) {
     return (
         <Card border padding={4} radius={2}>
             <Stack gap={4}>
-                <Flex align="center" justify="space-between" gap={3} wrap="wrap">
+                <Flex
+                    align="center"
+                    justify="space-between"
+                    gap={3}
+                    wrap="wrap"
+                >
                     <Text weight="semibold" size={1} textOverflow="ellipsis">
                         {item.file.name}
                     </Text>
                     <Inline gap={2}>
                         <Badge
-                            tone={item.scope === "media" ? "primary" : "default"}
+                            tone={
+                                item.scope === "media" ? "primary" : "default"
+                            }
                             fontSize={0}
                         >
-                            {item.scope === "media" ? "public media" : "private file"}
+                            {item.scope === "media"
+                                ? "public media"
+                                : "private file"}
                         </Badge>
                         <Text muted size={1}>
                             {humanSize(item.file.size)}
@@ -337,14 +372,22 @@ function ResultCard({ item, copied, onCopy, onShare }: ResultCardProps) {
                                 loop
                                 autoPlay
                                 playsInline
-                                style={{ width: "100%", height: "auto", display: "block" }}
+                                style={{
+                                    width: "100%",
+                                    height: "auto",
+                                    display: "block",
+                                }}
                             />
                         ) : (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                                 src={url}
                                 alt={item.file.name}
-                                style={{ maxHeight: 240, width: "100%", objectFit: "contain" }}
+                                style={{
+                                    maxHeight: 240,
+                                    width: "100%",
+                                    objectFit: "contain",
+                                }}
                             />
                         )}
                     </Box>
@@ -376,7 +419,11 @@ function ResultCard({ item, copied, onCopy, onShare }: ResultCardProps) {
                         <Text muted size={1}>
                             Private: Readable only through a signed link.
                         </Text>
-                        <Text as="code" size={1} style={{ wordBreak: "break-all" }}>
+                        <Text
+                            as="code"
+                            size={1}
+                            style={{ wordBreak: "break-all" }}
+                        >
                             {item.result.key}
                         </Text>
                         {item.shareUrl ? (

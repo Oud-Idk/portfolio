@@ -22,7 +22,8 @@ export const MAX_FILE_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7;
 /** Long enough for a path plus a signature, short enough to bound work. */
 const MAX_TOKEN_LENGTH = 4096;
 
-const b64url = (input: Buffer | string) => Buffer.from(input).toString("base64url");
+const b64url = (input: Buffer | string) =>
+    Buffer.from(input).toString("base64url");
 
 function signingSecret(): string | null {
     const value = process.env.FILE_LINK_SECRET;
@@ -33,13 +34,22 @@ function sign(payload: string, hmacKey: string): Buffer {
     return createHmac("sha256", hmacKey).update(payload).digest();
 }
 
-export function createFileToken(objectKey: string, ttlSeconds: number): string | null {
+export function createFileToken(
+    objectKey: string,
+    ttlSeconds: number,
+): string | null {
     const hmacKey = signingSecret();
     if (!hmacKey) return null;
 
-    const ttl = Math.min(Math.max(Math.floor(ttlSeconds), 60), MAX_FILE_TOKEN_TTL_SECONDS);
+    const ttl = Math.min(
+        Math.max(Math.floor(ttlSeconds), 60),
+        MAX_FILE_TOKEN_TTL_SECONDS,
+    );
     const payload = b64url(
-        JSON.stringify({ key: objectKey, exp: Math.floor(Date.now() / 1000) + ttl }),
+        JSON.stringify({
+            key: objectKey,
+            exp: Math.floor(Date.now() / 1000) + ttl,
+        }),
     );
     return `${payload}.${b64url(sign(payload, hmacKey))}`;
 }
@@ -55,7 +65,8 @@ export function verifyFileToken(token: string): string | null {
 
     const given = Buffer.from(signature, "base64url");
     const expected = sign(payload, hmacKey);
-    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    if (given.length !== expected.length || !timingSafeEqual(given, expected))
+        return null;
 
     let parsed: { key?: unknown; exp?: unknown };
     try {
@@ -65,6 +76,7 @@ export function verifyFileToken(token: string): string | null {
     }
 
     if (typeof parsed.key !== "string" || !parsed.key) return null;
-    if (typeof parsed.exp !== "number" || parsed.exp * 1000 <= Date.now()) return null;
+    if (typeof parsed.exp !== "number" || parsed.exp * 1000 <= Date.now())
+        return null;
     return parsed.key;
 }

@@ -22,10 +22,15 @@ export async function GET(request: NextRequest) {
         );
     }
 
-    const identity = await verifyAccessToken(request.headers.get(ACCESS_JWT_HEADER));
+    const identity = await verifyAccessToken(
+        request.headers.get(ACCESS_JWT_HEADER),
+    );
     if (!identity) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    return NextResponse.json({ email: identity.email, logoutUrl: accessLogoutUrl() });
+    return NextResponse.json({
+        email: identity.email,
+        logoutUrl: accessLogoutUrl(),
+    });
 }

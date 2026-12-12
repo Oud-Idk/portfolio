@@ -30,7 +30,10 @@ export async function GET(
     }
 
     if (!isS3Configured()) {
-        return NextResponse.json({ error: "Object storage is not configured." }, { status: 503 });
+        return NextResponse.json(
+            { error: "Object storage is not configured." },
+            { status: 503 },
+        );
     }
 
     try {
@@ -39,6 +42,9 @@ export async function GET(
         return NextResponse.redirect(url, 302);
     } catch (error) {
         console.error("Failed to presign download:", error);
-        return NextResponse.json({ error: "Could not sign the download." }, { status: 500 });
+        return NextResponse.json(
+            { error: "Could not sign the download." },
+            { status: 500 },
+        );
     }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode } from "react";
 
 import { useMarkdownScroller } from "./useMarkdownScroller";
 import { cn } from "cn";
@@ -15,10 +15,9 @@ interface ScrollableMarkdownViewerProps {
  * Scroll container with in-container anchor scrolling. Takes children rather
  * than a source string because the document itself is rendered on the server.
  */
-export const ScrollableMarkdownViewer: React.FC<ScrollableMarkdownViewerProps> = ({
-    children,
-    className,
-}) => {
+export const ScrollableMarkdownViewer: React.FC<
+    ScrollableMarkdownViewerProps
+> = ({ children, className }) => {
     const { containerRef, handleLinkClick } = useMarkdownScroller();
 
     return (

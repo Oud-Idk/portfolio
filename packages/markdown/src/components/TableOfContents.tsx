@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import React, {
+    useEffect,
+    useRef,
+    useState,
+    useCallback,
+    useMemo,
+} from "react";
 
 import type { TocItem } from "../lib/markdown-toc";
 
@@ -15,7 +21,11 @@ interface TableOfContentsProps {
 function getScrollContainer(element: HTMLElement | null): HTMLElement | Window {
     if (typeof window === "undefined" || !element) return window;
     let parent: HTMLElement | null = element.parentElement;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
+    while (
+        parent &&
+        parent !== document.body &&
+        parent !== document.documentElement
+    ) {
         const { overflowY } = window.getComputedStyle(parent);
         if (overflowY === "auto" || overflowY === "scroll") {
             return parent;
@@ -25,11 +35,18 @@ function getScrollContainer(element: HTMLElement | null): HTMLElement | Window {
     return window;
 }
 
-export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, headings }) => {
+export const TableOfContents: React.FC<TableOfContentsProps> = ({
+    containerRef,
+    headings,
+}) => {
     const [activeId, setActiveId] = useState<string>(headings[0]?.id ?? "");
     const itemRefs = useRef<Map<string, HTMLLIElement>>(new Map());
     const navRef = useRef<HTMLElement>(null);
-    const [indicator, setIndicator] = useState({ top: 0, height: 0, visible: false });
+    const [indicator, setIndicator] = useState({
+        top: 0,
+        height: 0,
+        visible: false,
+    });
 
     const isClickScrollingRef = useRef(false);
     const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -102,16 +119,24 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
     }, [headings, containerRef, updateActiveHeading]);
 
     useEffect((): void => {
-        const el = activeId !== "" ? (itemRefs.current.get(activeId) ?? null) : null;
+        const el =
+            activeId !== "" ? (itemRefs.current.get(activeId) ?? null) : null;
         if (!el) {
             setIndicator((prev) => ({ ...prev, visible: false }));
             return;
         }
 
-        setIndicator({ top: el.offsetTop, height: el.offsetHeight, visible: true });
+        setIndicator({
+            top: el.offsetTop,
+            height: el.offsetHeight,
+            visible: true,
+        });
 
         const sidebarContainer = navRef.current?.parentElement;
-        if (sidebarContainer && sidebarContainer.scrollHeight > sidebarContainer.clientHeight) {
+        if (
+            sidebarContainer &&
+            sidebarContainer.scrollHeight > sidebarContainer.clientHeight
+        ) {
             const elRect = el.getBoundingClientRect();
             const containerRect = sidebarContainer.getBoundingClientRect();
 
@@ -121,7 +146,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
             if (diffTop < 0) {
                 sidebarContainer.scrollBy({ top: diffTop, behavior: "smooth" });
             } else if (diffBottom > 0) {
-                sidebarContainer.scrollBy({ top: diffBottom, behavior: "smooth" });
+                sidebarContainer.scrollBy({
+                    top: diffBottom,
+                    behavior: "smooth",
+                });
             }
         }
     }, [activeId, headings]);
@@ -149,7 +177,8 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
         const headerOffset = 80;
 
         if (scrollContainer === window) {
-            const elementPosition = el.getBoundingClientRect().top + window.scrollY;
+            const elementPosition =
+                el.getBoundingClientRect().top + window.scrollY;
             window.scrollTo({
                 top: elementPosition - headerOffset,
                 behavior: "smooth",
@@ -158,7 +187,10 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
             const containerRect = scrollContainer.getBoundingClientRect();
             const elementRect = el.getBoundingClientRect();
             const offsetTop =
-                elementRect.top - containerRect.top + scrollContainer.scrollTop - headerOffset;
+                elementRect.top -
+                containerRect.top +
+                scrollContainer.scrollTop -
+                headerOffset;
 
             scrollContainer.scrollTo({
                 top: offsetTop,
@@ -172,7 +204,11 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
     const INDENT_WIDTH_REM = 1.0;
 
     return (
-        <nav ref={navRef} aria-label="Table of contents" className="w-full text-sm select-none">
+        <nav
+            ref={navRef}
+            aria-label="Table of contents"
+            className="w-full text-sm select-none"
+        >
             <h4 className="font-semibold text-muted-foreground mb-3 text-xs tracking-wider uppercase">
                 On This Page
             </h4>
@@ -200,53 +236,65 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ containerRef, 
                                 }}
                                 className="relative flex items-center"
                                 style={{
-                                    paddingLeft: depth > 0 ? `${(depth * INDENT_WIDTH_REM).toString()}rem` : undefined,
+                                    paddingLeft:
+                                        depth > 0
+                                            ? `${(depth * INDENT_WIDTH_REM).toString()}rem`
+                                            : undefined,
                                 }}
                             >
                                 {/* Nested Hierarchy Lines */}
                                 {depth > 0 && (
                                     <div
                                         className="absolute top-0 bottom-0 left-0 flex pointer-events-none"
-                                        style={{ width: `${(depth * INDENT_WIDTH_REM).toString()}rem` }}
+                                        style={{
+                                            width: `${(depth * INDENT_WIDTH_REM).toString()}rem`,
+                                        }}
                                         aria-hidden="true"
                                     >
-                                        {Array.from({ length: depth }).map((_, i) => {
-                                            const isLastLevel = i === depth - 1;
-                                            return (
-                                                <div
-                                                    key={i}
-                                                    className="relative h-full"
-                                                    style={{ width: `${INDENT_WIDTH_REM.toString()}rem` }}
-                                                >
-                                                    {/* Vertical guide line */}
-                                                    <span
-                                                        className={`absolute left-2 top-0 bottom-0 w-px transition-colors duration-200 ${
-                                                            isActive
-                                                                ? "bg-brand-active/40"
-                                                                : "bg-border/60"
-                                                        }`}
-                                                    />
-
-                                                    {/* Branch connector curve for the immediate parent */}
-                                                    {isLastLevel && (
+                                        {Array.from({ length: depth }).map(
+                                            (_, i) => {
+                                                const isLastLevel =
+                                                    i === depth - 1;
+                                                return (
+                                                    <div
+                                                        key={i}
+                                                        className="relative h-full"
+                                                        style={{
+                                                            width: `${INDENT_WIDTH_REM.toString()}rem`,
+                                                        }}
+                                                    >
+                                                        {/* Vertical guide line */}
                                                         <span
-                                                            className={`absolute left-2 top-1/2 -translate-y-1/2 w-2 h-px transition-colors duration-200 ${
+                                                            className={`absolute left-2 top-0 bottom-0 w-px transition-colors duration-200 ${
                                                                 isActive
-                                                                    ? "bg-brand-active/50"
+                                                                    ? "bg-brand-active/40"
                                                                     : "bg-border/60"
                                                             }`}
                                                         />
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
+
+                                                        {/* Branch connector curve for the immediate parent */}
+                                                        {isLastLevel && (
+                                                            <span
+                                                                className={`absolute left-2 top-1/2 -translate-y-1/2 w-2 h-px transition-colors duration-200 ${
+                                                                    isActive
+                                                                        ? "bg-brand-active/50"
+                                                                        : "bg-border/60"
+                                                                }`}
+                                                            />
+                                                        )}
+                                                    </div>
+                                                );
+                                            },
+                                        )}
                                     </div>
                                 )}
 
                                 <button
                                     type="button"
                                     title={text}
-                                    aria-current={isActive ? "location" : undefined}
+                                    aria-current={
+                                        isActive ? "location" : undefined
+                                    }
                                     onClick={(e): void => {
                                         e.preventDefault();
                                         scrollToHeading(id);

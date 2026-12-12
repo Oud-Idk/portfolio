@@ -23,5 +23,7 @@ try {
     console.log("AUTH FAILED:", e.status ?? "", e.message?.slice(0, 120));
     process.exit(1);
 }
-const before = await client.fetch(`*[_type == "project"]{_id, "slug": slug.current}`);
+const before = await client.fetch(
+    `*[_type == "project"]{_id, "slug": slug.current}`,
+);
 console.log("project docs now :", before.length, JSON.stringify(before));

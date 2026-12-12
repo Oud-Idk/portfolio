@@ -7,7 +7,9 @@ import { Label } from "@/components/ui/label";
 import { requestUnsubscribe } from "@/app/actions/newsletter";
 
 export function UnsubscribeForm() {
-    const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">("idle");
+    const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">(
+        "idle",
+    );
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -32,8 +34,8 @@ export function UnsubscribeForm() {
                 <p className="text-sm font-medium">Check your inbox</p>
                 <p className="text-muted-foreground text-sm">
                     If that address is on the list, we&apos;ve sent it a link to
-                    confirm. The link expires in an hour, and nothing changes until it&apos;s
-                    clicked.
+                    confirm. The link expires in an hour, and nothing changes
+                    until it&apos;s clicked.
                 </p>
                 <Button
                     variant="ghost"
@@ -62,16 +64,22 @@ export function UnsubscribeForm() {
             </div>
 
             {status === "error" && errorMessage && (
-                <p className="text-destructive text-xs font-medium">{errorMessage}</p>
+                <p className="text-destructive text-xs font-medium">
+                    {errorMessage}
+                </p>
             )}
 
-            <Button type="submit" disabled={status === "loading"} className="self-start">
+            <Button
+                type="submit"
+                disabled={status === "loading"}
+                className="self-start"
+            >
                 {status === "loading" ? "Sending..." : "Unsubscribe me"}
             </Button>
 
             <p className="text-muted-foreground text-xs">
-                We&apos;ll email a confirmation link to that address. This is what stops
-                anyone else from removing you from the list.
+                We&apos;ll email a confirmation link to that address. This is
+                what stops anyone else from removing you from the list.
             </p>
         </form>
     );

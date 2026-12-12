@@ -1,4 +1,7 @@
-import { createImageUrlBuilder, type SanityImageSource } from "@sanity/image-url";
+import {
+    createImageUrlBuilder,
+    type SanityImageSource,
+} from "@sanity/image-url";
 
 import {
     FALLBACK_ASPECT_RATIO,
@@ -276,7 +279,8 @@ const ORIENTATION_CLAUSES: Record<PhotoOrientation, string> = {
     square: `${ASPECT_RATIO_EXPR} >= ${SQUARE_MIN_RATIO} && ${ASPECT_RATIO_EXPR} <= ${SQUARE_MAX_RATIO}`,
 };
 
-const CURATED_ORDER = "coalesce(featured, false) desc, takenAt desc, _createdAt desc, _id asc";
+const CURATED_ORDER =
+    "coalesce(featured, false) desc, takenAt desc, _createdAt desc, _id asc";
 const SORT_ORDERS: Record<PhotoSort, string> = {
     curated: CURATED_ORDER,
     newest: "takenAt desc, _createdAt desc, _id asc",
@@ -342,7 +346,11 @@ export function imageUrl(source: SanityImageSource, width = 1400): string {
 
 export async function getProjects(): Promise<Project[]> {
     try {
-        return await client.fetch(PROJECTS_QUERY, {}, { next: { revalidate: 60, tags: ["projects"] } });
+        return await client.fetch(
+            PROJECTS_QUERY,
+            {},
+            { next: { revalidate: 60, tags: ["projects"] } },
+        );
     } catch (error) {
         console.warn("Could not fetch projects from Sanity:", error);
         return [];
@@ -350,12 +358,18 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export function withFeaturedFirst(posts: Post[]): Post[] {
-    return [...posts].sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
+    return [...posts].sort(
+        (a, b) => Number(b.featured ?? false) - Number(a.featured ?? false),
+    );
 }
 
 export async function getPosts(): Promise<Post[]> {
     try {
-        return await client.fetch(POSTS_QUERY, {}, { next: { revalidate: 60, tags: ["posts"] } });
+        return await client.fetch(
+            POSTS_QUERY,
+            {},
+            { next: { revalidate: 60, tags: ["posts"] } },
+        );
     } catch (error) {
         console.warn("Could not fetch posts from Sanity:", error);
         return [];
@@ -372,7 +386,10 @@ export async function getPostsPage({
     offset = 0,
     query = "",
 }: PostsPageOptions = {}): Promise<PostsPage> {
-    const safeLimit = Math.min(Math.max(Math.trunc(limit) || 12, 1), MAX_PAGE_SIZE);
+    const safeLimit = Math.min(
+        Math.max(Math.trunc(limit) || 12, 1),
+        MAX_PAGE_SIZE,
+    );
     const safeOffset = Math.max(Math.trunc(offset) || 0, 0);
     const { clause, scoring, params } = buildSearchQuery(query);
     const end = safeOffset + safeLimit + 1;
@@ -391,12 +408,19 @@ export async function getPostsPage({
         { next: { revalidate: 60, tags: ["posts"] } },
     );
 
-    return { posts: posts.slice(0, safeLimit), hasMore: posts.length > safeLimit };
+    return {
+        posts: posts.slice(0, safeLimit),
+        hasMore: posts.length > safeLimit,
+    };
 }
 
 export async function getPhotos(): Promise<Photo[]> {
     try {
-        return await client.fetch(PHOTOS_QUERY, {}, { next: { revalidate: 60, tags: ["photos"] } });
+        return await client.fetch(
+            PHOTOS_QUERY,
+            {},
+            { next: { revalidate: 60, tags: ["photos"] } },
+        );
     } catch (error) {
         console.warn("Could not fetch photos from Sanity:", error);
         return [];
@@ -418,18 +442,23 @@ export async function getPhotosPage({
     year = null,
     sort = "curated",
 }: PhotosPageOptions = {}): Promise<PhotosPage> {
-    const safeLimit = Math.min(Math.max(Math.trunc(limit) || 9, 1), MAX_PAGE_SIZE);
+    const safeLimit = Math.min(
+        Math.max(Math.trunc(limit) || 9, 1),
+        MAX_PAGE_SIZE,
+    );
     const safeOffset = Math.max(Math.trunc(offset) || 0, 0);
     const safeSort = isPhotoSort(sort) ? sort : "curated";
     const safeTagMode = isPhotoTagMode(tagMode) ? tagMode : "any";
     const orientationClause = isPhotoOrientation(orientation)
         ? ORIENTATION_CLAUSES[orientation]
         : "";
-    const selectedTags = [...new Set(
-        tags
-            .map((tag) => tag.trim().slice(0, MAX_SEARCH_TERM_LENGTH))
-            .filter(Boolean),
-    )].slice(0, MAX_FILTER_TAGS);
+    const selectedTags = [
+        ...new Set(
+            tags
+                .map((tag) => tag.trim().slice(0, MAX_SEARCH_TERM_LENGTH))
+                .filter(Boolean),
+        ),
+    ].slice(0, MAX_FILTER_TAGS);
 
     const search = buildPhotoSearchQuery(query);
     const end = safeOffset + safeLimit + 1;
@@ -481,13 +510,14 @@ export async function getPhotosPage({
   ${PHOTO_CARD_FIELDS}
 }`;
 
-    const photos = await client.fetch<Photo[]>(
-        groq,
-        params,
-        { next: { revalidate: 60, tags: ["photos"] } },
-    );
+    const photos = await client.fetch<Photo[]>(groq, params, {
+        next: { revalidate: 60, tags: ["photos"] },
+    });
 
-    return { photos: photos.slice(0, safeLimit), hasMore: photos.length > safeLimit };
+    return {
+        photos: photos.slice(0, safeLimit),
+        hasMore: photos.length > safeLimit,
+    };
 }
 
 /**
@@ -565,7 +595,11 @@ export async function getPhotoFacets(): Promise<PhotoFacets> {
 
 export async function getPhoto(slug: string): Promise<Photo | null> {
     try {
-        return await client.fetch(PHOTO_QUERY, { slug }, { next: { revalidate: 60, tags: ["photos", `photo:${slug}`] } });
+        return await client.fetch(
+            PHOTO_QUERY,
+            { slug },
+            { next: { revalidate: 60, tags: ["photos", `photo:${slug}`] } },
+        );
     } catch (error) {
         console.warn(`Could not fetch photo "${slug}" from Sanity:`, error);
         return null;
@@ -574,7 +608,11 @@ export async function getPhoto(slug: string): Promise<Photo | null> {
 
 export async function getPost(slug: string): Promise<PostDetail | null> {
     try {
-        return await client.fetch(POST_QUERY, { slug }, { next: { revalidate: 60, tags: ["posts", `post:${slug}`] } });
+        return await client.fetch(
+            POST_QUERY,
+            { slug },
+            { next: { revalidate: 60, tags: ["posts", `post:${slug}`] } },
+        );
     } catch (error) {
         console.warn(`Could not fetch post "${slug}" from Sanity:`, error);
         return null;
@@ -583,7 +621,11 @@ export async function getPost(slug: string): Promise<PostDetail | null> {
 
 export async function getProject(slug: string): Promise<ProjectDetail | null> {
     try {
-        return await client.fetch(PROJECT_QUERY, { slug }, { next: { revalidate: 60, tags: ["projects", `project:${slug}`] } });
+        return await client.fetch(
+            PROJECT_QUERY,
+            { slug },
+            { next: { revalidate: 60, tags: ["projects", `project:${slug}`] } },
+        );
     } catch (error) {
         console.warn(`Could not fetch project "${slug}" from Sanity:`, error);
         return null;

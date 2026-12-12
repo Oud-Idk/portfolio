@@ -1,14 +1,14 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+    push:
+        branches: [main]
+    workflow_dispatch:
 
 # Only one deploy at a time; don't cancel a run that's already rolling out.
 concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+    group: deploy-production
+    cancel-in-progress: false
 
 # Required repository secrets:
 #   CLOUDFLARE_API_TOKEN   Workers Scripts: Edit, R2: Edit, D1: Edit
@@ -20,73 +20,73 @@ concurrency:
 # Runtime secrets (RESEND_API_KEY, S3_*, CF_ACCESS_*, …) live on the Worker.
 
 jobs:
-  # Gate: nothing builds or deploys until lint + typecheck are green.
-  ci:
-    name: Lint & typecheck
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
+    # Gate: nothing builds or deploys until lint + typecheck are green.
+    ci:
+        name: Lint & typecheck
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
 
-  deploy:
-    name: Deploy to Cloudflare Workers
-    needs: ci
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-      NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
-      NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
-      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
-      NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Builds, uploads the ISR cache to R2, then deploys the Worker.
-      - name: Build, upload cache, deploy
-        run: pnpm cf:deploy
-
-      # The public URL is the strongest signal, but Cloudflare's WAF can answer
-      # GitHub runner IPs with 403 even when the deploy is healthy. In that case
-      # fall back to the Workers API and confirm the deployment record instead.
-      - name: Verify the deployment
+    deploy:
+        name: Deploy to Cloudflare Workers
+        needs: ci
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
         env:
-          CF_API: https://api.cloudflare.com/client/v4
-        run: |
-          code=""
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://oud-idk.dev/ || true)
-            if [ "$code" = "200" ]; then
-              echo "Deployed: https://oud-idk.dev (200)"
-              exit 0
-            fi
-            if [ "$code" = "403" ]; then
-              echo "::warning::https://oud-idk.dev returned 403 (edge/WAF block); verifying the Worker deployment instead"
-              break
-            fi
-            echo "Attempt $i: got '$code', retrying..."
-            sleep 10
-          done
+            CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+            NEXT_PUBLIC_SANITY_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+            NEXT_PUBLIC_SANITY_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+            NEXT_PUBLIC_SANITY_API_VERSION: ${{ vars.NEXT_PUBLIC_SANITY_API_VERSION }}
+            NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+            NEXT_PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.NEXT_PUBLIC_CF_ANALYTICS_TOKEN }}
+        steps:
+            - uses: actions/checkout@v4
 
-          if [ "$code" != "403" ]; then
-            echo "::error::https://oud-idk.dev did not return 200"
-            exit 1
-          fi
+            - uses: pnpm/action-setup@v4
 
-          latest=$(curl -sS --fail --max-time 20 \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "$CF_API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/portfolio/deployments" \
-            | python3 -c 'import json,sys; d=json.load(sys.stdin)["result"]["deployments"]; print(max(x["created_on"] for x in d))')
-          echo "Latest Worker deployment: $latest"
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            # Builds, uploads the ISR cache to R2, then deploys the Worker.
+            - name: Build, upload cache, deploy
+              run: pnpm cf:deploy
+
+            # The public URL is the strongest signal, but Cloudflare's WAF can answer
+            # GitHub runner IPs with 403 even when the deploy is healthy. In that case
+            # fall back to the Workers API and confirm the deployment record instead.
+            - name: Verify the deployment
+              env:
+                  CF_API: https://api.cloudflare.com/client/v4
+              run: |
+                  code=""
+                  for i in $(seq 1 12); do
+                    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://oud-idk.dev/ || true)
+                    if [ "$code" = "200" ]; then
+                      echo "Deployed: https://oud-idk.dev (200)"
+                      exit 0
+                    fi
+                    if [ "$code" = "403" ]; then
+                      echo "::warning::https://oud-idk.dev returned 403 (edge/WAF block); verifying the Worker deployment instead"
+                      break
+                    fi
+                    echo "Attempt $i: got '$code', retrying..."
+                    sleep 10
+                  done
+
+                  if [ "$code" != "403" ]; then
+                    echo "::error::https://oud-idk.dev did not return 200"
+                    exit 1
+                  fi
+
+                  latest=$(curl -sS --fail --max-time 20 \
+                    -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                    "$CF_API/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/portfolio/deployments" \
+                    | python3 -c 'import json,sys; d=json.load(sys.stdin)["result"]["deployments"]; print(max(x["created_on"] for x in d))')
+                  echo "Latest Worker deployment: $latest"

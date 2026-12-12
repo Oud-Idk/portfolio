@@ -19,10 +19,14 @@ export const revalidate = 60;
 
 export async function generateStaticParams() {
     const posts = await getPosts();
-    return posts.filter((post) => post.slug).map((post) => ({ slug: post.slug as string }));
+    return posts
+        .filter((post) => post.slug)
+        .map((post) => ({ slug: post.slug as string }));
 }
 
-export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
+export async function generateMetadata({
+    params,
+}: BlogPostPageProps): Promise<Metadata> {
     const { slug } = await params;
     const post = await getPost(slug);
 
@@ -79,7 +83,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     {post.tags && post.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                             {post.tags.map((tag) => (
-                                <Badge key={tag} variant="secondary" className="font-normal">
+                                <Badge
+                                    key={tag}
+                                    variant="secondary"
+                                    className="font-normal"
+                                >
                                     {tag}
                                 </Badge>
                             ))}
@@ -89,11 +97,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground mt-1">
                         {post.publishedAt && (
                             <time dateTime={post.publishedAt}>
-                                {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                                    year: "numeric",
-                                    month: "long",
-                                    day: "numeric",
-                                })}
+                                {new Date(post.publishedAt).toLocaleDateString(
+                                    "en-US",
+                                    {
+                                        year: "numeric",
+                                        month: "long",
+                                        day: "numeric",
+                                    },
+                                )}
                             </time>
                         )}
                         {post.author && <span>By {post.author}</span>}
@@ -115,7 +126,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <Separator />
 
                 {post.content ? (
-                    (await MarkdownWithToc({ content: post.content }))
+                    await MarkdownWithToc({ content: post.content })
                 ) : (
                     <p className="text-sm text-muted-foreground">
                         This post doesn&apos;t have content yet.

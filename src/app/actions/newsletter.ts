@@ -18,7 +18,9 @@ const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "https://oud-idk.dev";
 const TOO_MANY = "Too many requests. Please try again in a minute.";
 
 export async function subscribeToNewsletter(formData: FormData) {
-    const email = (formData.get("email") as string | null)?.trim().toLowerCase();
+    const email = (formData.get("email") as string | null)
+        ?.trim()
+        .toLowerCase();
 
     if (!email || !EMAIL_RE.test(email)) {
         return { error: "Please enter a valid email address." };
@@ -44,7 +46,9 @@ export async function subscribeToNewsletter(formData: FormData) {
             if (error.message?.toLowerCase().includes("already exists")) {
                 return { success: true };
             }
-            return { error: "Could not subscribe right now. Please try again." };
+            return {
+                error: "Could not subscribe right now. Please try again.",
+            };
         }
 
         try {
@@ -127,7 +131,9 @@ export async function subscribeToNewsletter(formData: FormData) {
  * be removed from someone else's list no longer works.
  */
 export async function requestUnsubscribe(formData: FormData) {
-    const email = (formData.get("email") as string | null)?.trim().toLowerCase();
+    const email = (formData.get("email") as string | null)
+        ?.trim()
+        .toLowerCase();
 
     if (!email || !EMAIL_RE.test(email)) {
         return { error: "Please enter a valid email address." };

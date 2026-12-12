@@ -20,8 +20,7 @@ import { createHmac, timingSafeEqual } from "crypto";
  */
 
 export type UnsubscribeTarget =
-    | { kind: "contact"; id: string }
-    | { kind: "email"; email: string };
+    { kind: "contact"; id: string } | { kind: "email"; email: string };
 
 /** Long-lived: the welcome email's link should keep working for months. */
 export const WELCOME_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 180;
@@ -31,7 +30,8 @@ export const REQUEST_TOKEN_TTL_SECONDS = 60 * 60;
 /** Long enough for a UUID payload plus a signature, short enough to bound work. */
 const MAX_TOKEN_LENGTH = 4096;
 
-const b64url = (input: Buffer | string) => Buffer.from(input).toString("base64url");
+const b64url = (input: Buffer | string) =>
+    Buffer.from(input).toString("base64url");
 
 function sign(payload: string, key: string): Buffer {
     return createHmac("sha256", key).update(payload).digest();
@@ -47,7 +47,9 @@ export function createUnsubscribeToken(
     const payload = b64url(
         JSON.stringify({
             kind: target.kind,
-            ...(target.kind === "contact" ? { id: target.id } : { email: target.email }),
+            ...(target.kind === "contact"
+                ? { id: target.id }
+                : { email: target.email }),
             exp: Math.floor(Date.now() / 1000) + ttlSeconds,
         }),
     );
@@ -58,7 +60,9 @@ export function createUnsubscribeToken(
  * Returns the target the token authorises, or null if the token is malformed,
  * forged, or expired. Fails closed: with no secret configured nothing verifies.
  */
-export function verifyUnsubscribeToken(token: string): UnsubscribeTarget | null {
+export function verifyUnsubscribeToken(
+    token: string,
+): UnsubscribeTarget | null {
     const key = process.env.UNSUBSCRIBE_TOKEN_SECRET;
     if (!key) return null;
     if (token.length > MAX_TOKEN_LENGTH) return null;
@@ -68,21 +72,36 @@ export function verifyUnsubscribeToken(token: string): UnsubscribeTarget | null 
 
     const given = Buffer.from(signature, "base64url");
     const expected = sign(payload, key);
-    if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+    if (given.length !== expected.length || !timingSafeEqual(given, expected))
+        return null;
 
-    let parsed: { kind?: unknown; id?: unknown; email?: unknown; exp?: unknown };
+    let parsed: {
+        kind?: unknown;
+        id?: unknown;
+        email?: unknown;
+        exp?: unknown;
+    };
     try {
         parsed = JSON.parse(Buffer.from(payload, "base64url").toString());
     } catch {
         return null;
     }
 
-    if (typeof parsed.exp !== "number" || parsed.exp * 1000 <= Date.now()) return null;
+    if (typeof parsed.exp !== "number" || parsed.exp * 1000 <= Date.now())
+        return null;
 
-    if (parsed.kind === "contact" && typeof parsed.id === "string" && parsed.id) {
+    if (
+        parsed.kind === "contact" &&
+        typeof parsed.id === "string" &&
+        parsed.id
+    ) {
         return { kind: "contact", id: parsed.id };
     }
-    if (parsed.kind === "email" && typeof parsed.email === "string" && parsed.email) {
+    if (
+        parsed.kind === "email" &&
+        typeof parsed.email === "string" &&
+        parsed.email
+    ) {
         return { kind: "email", email: parsed.email };
     }
     return null;

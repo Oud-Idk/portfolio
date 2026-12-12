@@ -25,7 +25,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    let body: { _id?: string; id?: string; _type?: string; slug?: string | { current?: string } };
+    let body: {
+        _id?: string;
+        id?: string;
+        _type?: string;
+        slug?: string | { current?: string };
+    };
     try {
         body = JSON.parse(rawBody);
     } catch {

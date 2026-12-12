@@ -12,7 +12,11 @@ interface MarkdownWithTocProps {
  * Server component: renders the document and derives its ToC from the same
  * parse, then hands both to the client shell that owns the scroll-spy.
  */
-export async function MarkdownWithToc({ content, className = "", showToc = true }: MarkdownWithTocProps) {
+export async function MarkdownWithToc({
+    content,
+    className = "",
+    showToc = true,
+}: MarkdownWithTocProps) {
     const headings: TocItem[] = [];
 
     const document = await MarkdownRenderer({ content, className, headings });

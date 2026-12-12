@@ -64,30 +64,38 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <html
             lang="en"
             suppressHydrationWarning
-            className={cn("h-full", "antialiased", geistMono.variable, "font-sans", inter.variable)}
+            className={cn(
+                "h-full",
+                "antialiased",
+                geistMono.variable,
+                "font-sans",
+                inter.variable,
+            )}
         >
-        <head>
-            <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        </head>
-        <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
-        <ThemeProvider>
-            {children}
-            <PrideEasterEgg />
-        </ThemeProvider>
-        {/*
-         * Cloudflare Web Analytics. If the zone has automatic injection
-         * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
-         * aren't counted twice.
-         */}
-        {cfAnalyticsToken && (
-            <Script
-                id="cf-web-analytics"
-                src="https://static.cloudflareinsights.com/beacon.min.js"
-                data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
-                strategy="afterInteractive"
-            />
-        )}
-        </body>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+            </head>
+            <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
+                <ThemeProvider>
+                    {children}
+                    <PrideEasterEgg />
+                </ThemeProvider>
+                {/*
+                 * Cloudflare Web Analytics. If the zone has automatic injection
+                 * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
+                 * aren't counted twice.
+                 */}
+                {cfAnalyticsToken && (
+                    <Script
+                        id="cf-web-analytics"
+                        src="https://static.cloudflareinsights.com/beacon.min.js"
+                        data-cf-beacon={JSON.stringify({
+                            token: cfAnalyticsToken,
+                        })}
+                        strategy="afterInteractive"
+                    />
+                )}
+            </body>
         </html>
     );
 }

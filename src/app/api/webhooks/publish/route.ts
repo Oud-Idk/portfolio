@@ -41,12 +41,18 @@ export async function POST(request: NextRequest) {
     }
 
     if (!body.title || !body.slug) {
-        return NextResponse.json({ error: "Missing title or slug" }, { status: 400 });
+        return NextResponse.json(
+            { error: "Missing title or slug" },
+            { status: 400 },
+        );
     }
 
     const segmentId = process.env.RESEND_SEGMENT_ID;
     if (!segmentId) {
-        return NextResponse.json({ error: "Newsletter is not configured yet." }, { status: 500 });
+        return NextResponse.json(
+            { error: "Newsletter is not configured yet." },
+            { status: 500 },
+        );
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://oud-idk.dev";
@@ -94,12 +100,18 @@ export async function POST(request: NextRequest) {
 
         if (error) {
             console.error("Broadcast failed:", error);
-            return NextResponse.json({ error: "Broadcast failed" }, { status: 500 });
+            return NextResponse.json(
+                { error: "Broadcast failed" },
+                { status: 500 },
+            );
         }
 
         return NextResponse.json({ ok: true });
     } catch (error) {
         console.error("Broadcast failed:", error);
-        return NextResponse.json({ error: "Broadcast failed" }, { status: 500 });
+        return NextResponse.json(
+            { error: "Broadcast failed" },
+            { status: 500 },
+        );
     }
 }

@@ -19,7 +19,9 @@ export async function GET() {
 
     const entries = posts
         .map((post) => {
-            const url = post.slug ? `${SITE_URL}/blog/${post.slug}` : `${SITE_URL}/blog`;
+            const url = post.slug
+                ? `${SITE_URL}/blog/${post.slug}`
+                : `${SITE_URL}/blog`;
             return `  <entry>
     <title>${escapeXml(post.title)}</title>
     <link href="${escapeXml(url)}"/>

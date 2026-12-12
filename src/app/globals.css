@@ -6,231 +6,231 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: oklch(0.97 0 0);
-  --surface: oklch(0.95 0 0);
-  --surface-muted: oklch(0.93 0 0);
-  --surface-elevated: oklch(0.87 0 0);
-  --surface-active: oklch(0.9 0 0);
-  --overlay: oklch(0 0 0 / 0.4);
+    --background: oklch(0.97 0 0);
+    --surface: oklch(0.95 0 0);
+    --surface-muted: oklch(0.93 0 0);
+    --surface-elevated: oklch(0.87 0 0);
+    --surface-active: oklch(0.9 0 0);
+    --overlay: oklch(0 0 0 / 0.4);
 
-  --foreground: oklch(0.18 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --border: oklch(0.88 0 0);
-  --border-subtle: oklch(0.94 0 0);
-  --input: var(--border);
-  --focus-ring: oklch(0.6 0.2 264 / 0.5);
+    --foreground: oklch(0.18 0 0);
+    --muted-foreground: oklch(0.48 0 0);
+    --border: oklch(0.88 0 0);
+    --border-subtle: oklch(0.94 0 0);
+    --input: var(--border);
+    --focus-ring: oklch(0.6 0.2 264 / 0.5);
 
-  --brand: oklch(0.6 0.2 264);
-  --ring: var(--brand);
+    --brand: oklch(0.6 0.2 264);
+    --ring: var(--brand);
 
-  /* Brand-coloured *content* on the page — text and thin graphics, never a fill.
+    /* Brand-coloured *content* on the page — text and thin graphics, never a fill.
      Sits alongside --foreground / --muted-foreground. Deep in light, light in
      dark, so links always read against --background.
      Measured: --link 5.1:1, --link-hover 7.2:1 on background (light). */
-  --link: oklch(0.53 0.2 264);
-  --link-hover: oklch(0.45 0.19 264);
+    --link: oklch(0.53 0.2 264);
+    --link-hover: oklch(0.45 0.19 264);
 
-  /* Solid fills (button/badge/avatar) run deeper than --brand and always take a
+    /* Solid fills (button/badge/avatar) run deeper than --brand and always take a
      near-white label. A mid-lightness brand tops out around 4.6:1 against
      either white or near-black text, so the fill itself has to move to buy real
      headroom. Measured against --primary-foreground: 6.1:1 light, 4.9:1 dark. */
-  --primary: oklch(0.5 0.2 264);
-  --primary-hover: oklch(0.44 0.21 264);
-  --primary-foreground: oklch(0.99 0 0);
+    --primary: oklch(0.5 0.2 264);
+    --primary-hover: oklch(0.44 0.21 264);
+    --primary-foreground: oklch(0.99 0 0);
 
-  --danger: oklch(0.58 0.24 27);
-  --danger-hover: oklch(0.51 0.24 27);
-  --danger-subtle: oklch(0.96 0.04 27);
-  --danger-border: oklch(0.7 0.12 27);
-  --danger-foreground: oklch(0.99 0 0);
+    --danger: oklch(0.58 0.24 27);
+    --danger-hover: oklch(0.51 0.24 27);
+    --danger-subtle: oklch(0.96 0.04 27);
+    --danger-border: oklch(0.7 0.12 27);
+    --danger-foreground: oklch(0.99 0 0);
 
-  --success: oklch(0.62 0.19 145);
-  --success-subtle: oklch(0.96 0.04 145);
+    --success: oklch(0.62 0.19 145);
+    --success-subtle: oklch(0.96 0.04 145);
 
-  --warning: oklch(0.75 0.18 75);
-  --warning-subtle: oklch(0.97 0.05 75);
+    --warning: oklch(0.75 0.18 75);
+    --warning-subtle: oklch(0.97 0.05 75);
 
-  --info: oklch(0.6 0.16 230);
-  --info-subtle: oklch(0.95 0.03 230);
+    --info: oklch(0.6 0.16 230);
+    --info-subtle: oklch(0.95 0.03 230);
 }
 
 .dark {
-  --background: oklch(0.176 0 0);
-  --surface: oklch(0.193 0 0);
-  --surface-muted: oklch(0.23 0 0);
-  --surface-elevated: oklch(0.26 0 0);
-  --surface-active: oklch(0.32 0 0);
-  --overlay: oklch(0 0 0 / 0.7);
+    --background: oklch(0.176 0 0);
+    --surface: oklch(0.193 0 0);
+    --surface-muted: oklch(0.23 0 0);
+    --surface-elevated: oklch(0.26 0 0);
+    --surface-active: oklch(0.32 0 0);
+    --overlay: oklch(0 0 0 / 0.7);
 
-  /* WCAG AAA (1.4.6) — every content colour below is ≥7:1 against the
+    /* WCAG AAA (1.4.6) — every content colour below is ≥7:1 against the
      lightest standard surface it can sit on (`--surface-elevated`), unless
      noted. `--muted-foreground` is also used on `--surface-active` (hover
      fills), so it is measured against that instead, the worst case.
      Measured: foreground 13.8:1; muted-foreground 7.1:1; link 7.1:1;
      link-hover 8.4:1; danger 7.1:1; success 7.1:1; warning 8.1:1;
      info 7.1:1. */
-  --foreground: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.813 0 0);
-  --border: oklch(0.28 0 0);
-  --border-subtle: oklch(0.22 0 0);
-  /* WCAG 1.4.11 (non-text, 3:1): interactive borders and focus indicators
+    --foreground: oklch(0.96 0 0);
+    --muted-foreground: oklch(0.813 0 0);
+    --border: oklch(0.28 0 0);
+    --border-subtle: oklch(0.22 0 0);
+    /* WCAG 1.4.11 (non-text, 3:1): interactive borders and focus indicators
      use their own tokens rather than the decorative `--border`. Measured:
      `--input` 5.2:1 on background / 5.0:1 on surface / 3.0:1 against its own
      30% fill on muted; `--ring` ≥4.1:1 on every surface; focus ring ≥3.6:1. */
-  --input: oklch(0.62 0 0);
-  --focus-ring: oklch(0.68 0.2 264 / 0.9);
+    --input: oklch(0.62 0 0);
+    --focus-ring: oklch(0.68 0.2 264 / 0.9);
 
-  --brand: oklch(0.56 0.2 264);
-  --ring: oklch(0.68 0.2 264);
-  --link: oklch(0.755 0.125 264);
-  --link-hover: oklch(0.804 0.098 264);
+    --brand: oklch(0.56 0.2 264);
+    --ring: oklch(0.68 0.2 264);
+    --link: oklch(0.755 0.125 264);
+    --link-hover: oklch(0.804 0.098 264);
 
-  /* Fill colour, not text: white label clears AAA at 7.3:1 (hover 8.5:1). */
-  --primary: oklch(0.461 0.21 264);
-  --primary-hover: oklch(0.427 0.21 264);
-  --primary-foreground: oklch(0.99 0 0);
+    /* Fill colour, not text: white label clears AAA at 7.3:1 (hover 8.5:1). */
+    --primary: oklch(0.461 0.21 264);
+    --primary-hover: oklch(0.427 0.21 264);
+    --primary-foreground: oklch(0.99 0 0);
 
-  /* Semantic colours are text/icon tokens; their `*-subtle` siblings are the
+    /* Semantic colours are text/icon tokens; their `*-subtle` siblings are the
      fills. Measured against their subtle fill: danger 8.9:1, success 7.8:1,
      info 7.8:1, warning 8.4:1. Because `--danger` is now light, a solid
      danger fill takes a near-black label (8.6:1), not white. */
-  --danger: oklch(0.768 0.137 27);
-  --danger-hover: oklch(0.808 0.109 27);
-  --danger-subtle: oklch(0.15 0.02 27);
-  --danger-border: oklch(0.6 0.12 27);
-  --danger-foreground: oklch(0.176 0 0);
+    --danger: oklch(0.768 0.137 27);
+    --danger-hover: oklch(0.808 0.109 27);
+    --danger-subtle: oklch(0.15 0.02 27);
+    --danger-border: oklch(0.6 0.12 27);
+    --danger-foreground: oklch(0.176 0 0);
 
-  --success: oklch(0.733 0.19 145);
-  --success-subtle: oklch(0.22 0.05 145);
+    --success: oklch(0.733 0.19 145);
+    --success-subtle: oklch(0.22 0.05 145);
 
-  --warning: oklch(0.8 0.18 75);
-  --warning-subtle: oklch(0.25 0.06 75);
+    --warning: oklch(0.8 0.18 75);
+    --warning-subtle: oklch(0.25 0.06 75);
 
-  --info: oklch(0.744 0.148 230);
-  --info-subtle: oklch(0.22 0.05 230);
+    --info: oklch(0.744 0.148 230);
+    --info-subtle: oklch(0.22 0.05 230);
 }
 
 :root {
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--surface-elevated);
-  --popover-foreground: var(--foreground);
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+    --popover: var(--surface-elevated);
+    --popover-foreground: var(--foreground);
 
-  --secondary: var(--surface-muted);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--surface-active);
-  --accent: var(--surface-elevated);
-  --accent-foreground: var(--foreground);
-  --destructive: var(--danger);
+    --secondary: var(--surface-muted);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--surface-active);
+    --accent: var(--surface-elevated);
+    --accent-foreground: var(--foreground);
+    --destructive: var(--danger);
 
-  --brand-active: var(--link-hover);
+    --brand-active: var(--link-hover);
 
-  --radius: 0.625rem;
+    --radius: 0.625rem;
 
-  --sidebar: var(--surface);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--surface-active);
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--brand);
+    --sidebar: var(--surface);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--surface-active);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--brand);
 }
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-geist-mono);
+    --font-heading: var(--font-sans);
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-hover: var(--primary-hover);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-link: var(--link);
-  --color-link-hover: var(--link-hover);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--danger-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-link: var(--link);
+    --color-link-hover: var(--link-hover);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--danger-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
 
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
 
-  --color-chart-1: oklch(0.87 0 0);
-  --color-chart-2: oklch(0.556 0 0);
-  --color-chart-3: oklch(0.439 0 0);
-  --color-chart-4: oklch(0.371 0 0);
-  --color-chart-5: oklch(0.269 0 0);
+    --color-chart-1: oklch(0.87 0 0);
+    --color-chart-2: oklch(0.556 0 0);
+    --color-chart-3: oklch(0.439 0 0);
+    --color-chart-4: oklch(0.371 0 0);
+    --color-chart-5: oklch(0.269 0 0);
 
-  /* dashboard tokens */
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-surface-active: var(--surface-active);
-  --color-overlay: var(--overlay);
-  --color-border-subtle: var(--border-subtle);
-  --color-focus-ring: var(--focus-ring);
-  --color-brand: var(--brand);
-  --color-brand-active: var(--brand-active);
-  --color-danger: var(--danger);
-  --color-danger-hover: var(--danger-hover);
-  --color-danger-subtle: var(--danger-subtle);
-  --color-danger-border: var(--danger-border);
-  --color-danger-foreground: var(--danger-foreground);
-  --color-success: var(--success);
-  --color-success-subtle: var(--success-subtle);
-  --color-warning: var(--warning);
-  --color-warning-subtle: var(--warning-subtle);
-  --color-info: var(--info);
-  --color-info-subtle: var(--info-subtle);
+    /* dashboard tokens */
+    --color-surface: var(--surface);
+    --color-surface-muted: var(--surface-muted);
+    --color-surface-elevated: var(--surface-elevated);
+    --color-surface-active: var(--surface-active);
+    --color-overlay: var(--overlay);
+    --color-border-subtle: var(--border-subtle);
+    --color-focus-ring: var(--focus-ring);
+    --color-brand: var(--brand);
+    --color-brand-active: var(--brand-active);
+    --color-danger: var(--danger);
+    --color-danger-hover: var(--danger-hover);
+    --color-danger-subtle: var(--danger-subtle);
+    --color-danger-border: var(--danger-border);
+    --color-danger-foreground: var(--danger-foreground);
+    --color-success: var(--success);
+    --color-success-subtle: var(--success-subtle);
+    --color-warning: var(--warning);
+    --color-warning-subtle: var(--warning-subtle);
+    --color-info: var(--info);
+    --color-info-subtle: var(--info-subtle);
 
-  --shadow-dropdown: 0px 4px 20px -2px oklch(0 0 0 / 0.15);
+    --shadow-dropdown: 0px 4px 20px -2px oklch(0 0 0 / 0.15);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @utility focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-brand transition-all duration-150;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-brand transition-all duration-150;
 }
 
 @utility focus-ring-danger {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/60 focus-visible:border-danger-border transition-all duration-150;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-danger/60 focus-visible:border-danger-border transition-all duration-150;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+    * {
+        @apply border-border outline-ring;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    html {
+        @apply font-sans;
+    }
 }
 
 /* ---------------------------------------------------------------------------
@@ -239,117 +239,117 @@
  * ------------------------------------------------------------------------- */
 
 .prose {
-  max-width: none;
+    max-width: none;
 
-  /* Bind every typography-plugin token to the palette above, so prose follows
+    /* Bind every typography-plugin token to the palette above, so prose follows
      the same semantics as the rest of the app instead of shipping the plugin's
      blue-tinted grays (#d1d5dc table lines, #4a5565 invert borders). */
-  --tw-prose-body: var(--foreground);
-  --tw-prose-headings: var(--foreground);
-  --tw-prose-lead: var(--muted-foreground);
-  --tw-prose-links: var(--foreground);
-  --tw-prose-bold: var(--foreground);
-  --tw-prose-counters: var(--muted-foreground);
-  --tw-prose-bullets: var(--muted-foreground);
-  --tw-prose-hr: var(--border);
-  --tw-prose-quotes: var(--muted-foreground);
-  --tw-prose-quote-borders: var(--border);
-  --tw-prose-captions: var(--muted-foreground);
-  --tw-prose-kbd: var(--surface-active);
-  --tw-prose-code: var(--foreground);
-  --tw-prose-pre-code: var(--foreground);
-  --tw-prose-pre-bg: var(--surface-muted);
-  --tw-prose-th-borders: var(--border);
-  --tw-prose-td-borders: var(--border-subtle);
+    --tw-prose-body: var(--foreground);
+    --tw-prose-headings: var(--foreground);
+    --tw-prose-lead: var(--muted-foreground);
+    --tw-prose-links: var(--foreground);
+    --tw-prose-bold: var(--foreground);
+    --tw-prose-counters: var(--muted-foreground);
+    --tw-prose-bullets: var(--muted-foreground);
+    --tw-prose-hr: var(--border);
+    --tw-prose-quotes: var(--muted-foreground);
+    --tw-prose-quote-borders: var(--border);
+    --tw-prose-captions: var(--muted-foreground);
+    --tw-prose-kbd: var(--surface-active);
+    --tw-prose-code: var(--foreground);
+    --tw-prose-pre-code: var(--foreground);
+    --tw-prose-pre-bg: var(--surface-muted);
+    --tw-prose-th-borders: var(--border);
+    --tw-prose-td-borders: var(--border-subtle);
 
-  /* The invert set is aliased to the same tokens: our vars already flip under
+    /* The invert set is aliased to the same tokens: our vars already flip under
      `.dark`, so `dark:prose-invert` becomes a no-op instead of a second
      palette layered on top. */
-  --tw-prose-invert-body: var(--foreground);
-  --tw-prose-invert-headings: var(--foreground);
-  --tw-prose-invert-lead: var(--muted-foreground);
-  --tw-prose-invert-links: var(--foreground);
-  --tw-prose-invert-bold: var(--foreground);
-  --tw-prose-invert-counters: var(--muted-foreground);
-  --tw-prose-invert-bullets: var(--muted-foreground);
-  --tw-prose-invert-hr: var(--border);
-  --tw-prose-invert-quotes: var(--muted-foreground);
-  --tw-prose-invert-quote-borders: var(--border);
-  --tw-prose-invert-captions: var(--muted-foreground);
-  --tw-prose-invert-kbd: var(--surface-active);
-  --tw-prose-invert-code: var(--foreground);
-  --tw-prose-invert-pre-code: var(--foreground);
-  --tw-prose-invert-pre-bg: var(--surface-muted);
-  --tw-prose-invert-th-borders: var(--border);
-  --tw-prose-invert-td-borders: var(--border-subtle);
+    --tw-prose-invert-body: var(--foreground);
+    --tw-prose-invert-headings: var(--foreground);
+    --tw-prose-invert-lead: var(--muted-foreground);
+    --tw-prose-invert-links: var(--foreground);
+    --tw-prose-invert-bold: var(--foreground);
+    --tw-prose-invert-counters: var(--muted-foreground);
+    --tw-prose-invert-bullets: var(--muted-foreground);
+    --tw-prose-invert-hr: var(--border);
+    --tw-prose-invert-quotes: var(--muted-foreground);
+    --tw-prose-invert-quote-borders: var(--border);
+    --tw-prose-invert-captions: var(--muted-foreground);
+    --tw-prose-invert-kbd: var(--surface-active);
+    --tw-prose-invert-code: var(--foreground);
+    --tw-prose-invert-pre-code: var(--foreground);
+    --tw-prose-invert-pre-bg: var(--surface-muted);
+    --tw-prose-invert-th-borders: var(--border);
+    --tw-prose-invert-td-borders: var(--border-subtle);
 }
 
 .prose :where(p):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  margin: 1rem 0;
+    margin: 1rem 0;
 }
 
 .prose pre {
-  padding: 0.3rem;
-  overflow-x: auto;
+    padding: 0.3rem;
+    overflow-x: auto;
 }
 
 pre div div {
-  margin: 0 !important;
-  padding: 0.3rem !important;
+    margin: 0 !important;
+    padding: 0.3rem !important;
 }
 
 .prose code {
-  font-weight: 400;
+    font-weight: 400;
 }
 
 blockquote {
-  font-style: normal;
-  font-weight: 400;
+    font-style: normal;
+    font-weight: 400;
 }
 
 .prose :where(blockquote) {
-  border-left-color: var(--border);
+    border-left-color: var(--border);
 }
 
 .prose :where(blockquote p:first-of-type):before {
-  content: normal;
+    content: normal;
 }
 
 /* Side-by-side images via :::sidebyside directive */
 .sidebyside {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  margin: 1.5rem 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
 }
 
 @media (min-width: 640px) {
-  .sidebyside {
-    grid-template-columns: repeat(2, 1fr);
-  }
+    .sidebyside {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 .sidebyside > p {
-  margin: 0;
+    margin: 0;
 }
 
 .sidebyside img {
-  width: 100%;
-  height: auto;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
 }
 
 /* `:::video` directive — same box as `.sidebyside img`, so a GIF converted to
    mp4/webm sits in the flow exactly where the <img> did. */
 .video-embed {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 1.5rem 0;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border);
-  background-color: var(--surface-muted);
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background-color: var(--surface-muted);
 }
 
 .shiki,
@@ -369,111 +369,165 @@ blockquote {
 }
 
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0;
+    }
 }
 
 /* Defer layout/paint for clearly below-the-fold, heavy sections */
 .defer-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 600px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
 }
 
 /* /for-the-furries marquee — the track holds two copies of the list, so
    translating by -50% loops seamlessly. Decorative copy is aria-hidden;
    the container carries a static aria-label instead. */
 @keyframes furry-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
 }
 
 .furry-marquee-track {
-  animation: furry-marquee 28s linear infinite;
+    animation: furry-marquee 28s linear infinite;
 }
 
 .furry-marquee-track:hover {
-  animation-play-state: paused;
+    animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .furry-marquee-track {
-    animation: none;
-  }
+    .furry-marquee-track {
+        animation: none;
+    }
 }
 
 /* PrideEasterEgg bar — animated pride gradient, shown when the visitor
    types "gay". Scrolls horizontally so the stripes keep moving. */
 @keyframes pride-scroll {
-  from { background-position-x: 0; }
-  to { background-position-x: 200vw; }
+    from {
+        background-position-x: 0;
+    }
+    to {
+        background-position-x: 200vw;
+    }
 }
 
 .pride-bar {
-  background-image: linear-gradient(
-    90deg,
-    #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982,
-    #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982
-  );
-  background-size: 200vw 100%;
-  animation: pride-scroll 6s linear infinite;
+    background-image: linear-gradient(
+        90deg,
+        #e40303,
+        #ff8c00,
+        #ffed00,
+        #008026,
+        #24408e,
+        #732982,
+        #e40303,
+        #ff8c00,
+        #ffed00,
+        #008026,
+        #24408e,
+        #732982
+    );
+    background-size: 200vw 100%;
+    animation: pride-scroll 6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pride-bar {
-    animation: none;
-  }
+    .pride-bar {
+        animation: none;
+    }
 }
 
 /* Escalating chaos past level 1: paw-print rain + banner shake. Particles
    are never spawned for reduced-motion users (see PrideEasterEgg), and the
    shake is motion-safe-only at the call site. */
 @keyframes pride-fall {
-  from { transform: translateY(0) rotate(0deg); }
-  to { transform: translateY(115vh) rotate(var(--pride-spin, 360deg)); }
+    from {
+        transform: translateY(0) rotate(0deg);
+    }
+    to {
+        transform: translateY(115vh) rotate(var(--pride-spin, 360deg));
+    }
 }
 
 .pride-particle {
-  animation-name: pride-fall;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
+    animation-name: pride-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
 }
 
 @keyframes pride-shake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(1px, -1px) rotate(0.4deg); }
-  50% { transform: translate(-1px, 1px) rotate(-0.4deg); }
-  75% { transform: translate(1px, 1px); }
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+    25% {
+        transform: translate(1px, -1px) rotate(0.4deg);
+    }
+    50% {
+        transform: translate(-1px, 1px) rotate(-0.4deg);
+    }
+    75% {
+        transform: translate(1px, 1px);
+    }
 }
 
 /* Level 2+: rainbow selection + scrollbar. Toggled via the .pride-mode
    class PrideEasterEgg puts on <html> while active. */
 @keyframes pride-select {
-  0% { background-color: #e40303; }
-  20% { background-color: #ff8c00; }
-  40% { background-color: #ffed00; }
-  60% { background-color: #008026; }
-  80% { background-color: #24408e; }
-  100% { background-color: #732982; }
+    0% {
+        background-color: #e40303;
+    }
+    20% {
+        background-color: #ff8c00;
+    }
+    40% {
+        background-color: #ffed00;
+    }
+    60% {
+        background-color: #008026;
+    }
+    80% {
+        background-color: #24408e;
+    }
+    100% {
+        background-color: #732982;
+    }
 }
 
 html.pride-mode {
-  scrollbar-color: #e40303 #732982;
+    scrollbar-color: #e40303 #732982;
 }
 
 html.pride-mode ::selection {
-  color: #fff;
-  animation: pride-select 1.2s steps(1) infinite;
+    color: #fff;
+    animation: pride-select 1.2s steps(1) infinite;
 }
 
 html.pride-mode ::-webkit-scrollbar-thumb {
-  background-image: linear-gradient(
-    180deg, #e40303, #ff8c00, #ffed00, #008026, #24408e, #732982
-  );
+    background-image: linear-gradient(
+        180deg,
+        #e40303,
+        #ff8c00,
+        #ffed00,
+        #008026,
+        #24408e,
+        #732982
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.pride-mode ::selection {
-    animation: none;
-    background-color: #732982;
-  }
+    html.pride-mode ::selection {
+        animation: none;
+        background-color: #732982;
+    }
 }

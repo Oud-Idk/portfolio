@@ -15,7 +15,9 @@ import { subscribeToNewsletter } from "@/app/actions/newsletter";
 import { cn } from "cn";
 
 export function NewsletterSignup({ className }: { className?: string }) {
-    const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+    const [status, setStatus] = useState<
+        "idle" | "loading" | "success" | "error"
+    >("idle");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -37,12 +39,19 @@ export function NewsletterSignup({ className }: { className?: string }) {
     if (status === "success") {
         return (
             <Card className="p-8 text-center bg-card/60 backdrop-blur-sm">
-                <CardTitle className="text-xl">You&apos;re subscribed!</CardTitle>
+                <CardTitle className="text-xl">
+                    You&apos;re subscribed!
+                </CardTitle>
                 <CardDescription className="mt-1">
-                    Thanks for subscribing! You&apos;ll hear from me when new posts go live.
+                    Thanks for subscribing! You&apos;ll hear from me when new
+                    posts go live.
                 </CardDescription>
                 <div className="mt-4">
-                    <Button variant="ghost" size="sm" onClick={() => setStatus("idle")}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setStatus("idle")}
+                    >
                         Subscribe another email
                     </Button>
                 </div>
@@ -51,13 +60,19 @@ export function NewsletterSignup({ className }: { className?: string }) {
     }
 
     return (
-        <Card className={cn("relative overflow-hidden bg-card/50 backdrop-blur-sm", className)}>
+        <Card
+            className={cn(
+                "relative overflow-hidden bg-card/50 backdrop-blur-sm",
+                className,
+            )}
+        >
             <CardHeader>
                 <CardTitle className="text-2xl font-bold tracking-tight">
                     Join the mailing list
                 </CardTitle>
                 <CardDescription>
-                    Get new posts delivered to your inbox. No spam, unsubscribe anytime.
+                    Get new posts delivered to your inbox. No spam, unsubscribe
+                    anytime.
                 </CardDescription>
             </CardHeader>
 
@@ -75,7 +90,9 @@ export function NewsletterSignup({ className }: { className?: string }) {
                     </div>
 
                     {status === "error" && errorMessage && (
-                        <p className="text-xs font-medium text-destructive">{errorMessage}</p>
+                        <p className="text-xs font-medium text-destructive">
+                            {errorMessage}
+                        </p>
                     )}
 
                     <Button

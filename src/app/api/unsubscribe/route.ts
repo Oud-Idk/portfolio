@@ -88,11 +88,17 @@ export async function POST(request: NextRequest) {
         const form = await request.formData();
         token = form.get("token");
     } catch {
-        return page("Invalid request", "This request was missing its unsubscribe token.");
+        return page(
+            "Invalid request",
+            "This request was missing its unsubscribe token.",
+        );
     }
 
     if (typeof token !== "string" || !token) {
-        return page("Invalid request", "This request was missing its unsubscribe token.");
+        return page(
+            "Invalid request",
+            "This request was missing its unsubscribe token.",
+        );
     }
 
     const target = verifyUnsubscribeToken(token);
@@ -111,7 +117,10 @@ export async function POST(request: NextRequest) {
             return page("Unsubscribe failed", FAILED);
         }
 
-        return page("You've been unsubscribed", "You won't receive any more emails from oud-idk.dev.");
+        return page(
+            "You've been unsubscribed",
+            "You won't receive any more emails from oud-idk.dev.",
+        );
     } catch {
         return page("Unsubscribe failed", FAILED);
     }

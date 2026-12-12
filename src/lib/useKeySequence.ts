@@ -12,11 +12,14 @@ export function normalizeChord(chord: string): string {
     const key: string | undefined = pieces.pop();
     if (key === undefined) return "";
 
-    const hasCtrl: boolean = pieces.includes("ctrl") || pieces.includes("control");
+    const hasCtrl: boolean =
+        pieces.includes("ctrl") || pieces.includes("control");
     const hasAlt: boolean = pieces.includes("alt");
     const hasShift: boolean = pieces.includes("shift");
     const hasMeta: boolean =
-        pieces.includes("meta") || pieces.includes("cmd") || pieces.includes("command");
+        pieces.includes("meta") ||
+        pieces.includes("cmd") ||
+        pieces.includes("command");
 
     const ordered: string[] = [];
     if (hasCtrl) ordered.push("ctrl");
@@ -82,7 +85,8 @@ export function useKeySequence(
             if (
                 event.target instanceof HTMLInputElement ||
                 event.target instanceof HTMLTextAreaElement ||
-                (event.target instanceof HTMLElement && event.target.isContentEditable)
+                (event.target instanceof HTMLElement &&
+                    event.target.isContentEditable)
             ) {
                 return;
             }
@@ -100,7 +104,8 @@ export function useKeySequence(
             }
 
             const isMatch: boolean = normalizedTarget.every(
-                (targetChord, index) => targetChord === bufferRef.current[index],
+                (targetChord, index) =>
+                    targetChord === bufferRef.current[index],
             );
 
             if (isMatch) {

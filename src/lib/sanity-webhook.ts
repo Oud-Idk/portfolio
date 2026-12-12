@@ -17,7 +17,9 @@ export function verifySanityWebhook(
 
     if (signatureHeader) {
         const parts = Object.fromEntries(
-            signatureHeader.split(",").map((p) => p.split("=", 2) as [string, string]),
+            signatureHeader
+                .split(",")
+                .map((p) => p.split("=", 2) as [string, string]),
         );
         const { t, v1 } = parts;
         if (!t || !v1) return false;
@@ -25,12 +27,15 @@ export function verifySanityWebhook(
         const timestampSec = Number(t);
         if (!Number.isFinite(timestampSec)) return false;
         // Be tolerant about seconds vs milliseconds.
-        const timestampMs = timestampSec > 1e12 ? timestampSec : timestampSec * 1000;
+        const timestampMs =
+            timestampSec > 1e12 ? timestampSec : timestampSec * 1000;
         if (Math.abs(Date.now() - timestampMs) > MAX_AGE_MS) {
             return false;
         }
 
-        const expected = createHmac("sha256", secret).update(`${t}.${rawBody}`).digest();
+        const expected = createHmac("sha256", secret)
+            .update(`${t}.${rawBody}`)
+            .digest();
         // Accept the digest as hex, base64, or base64url.
         const candidates = [
             Buffer.from(v1, "hex"),

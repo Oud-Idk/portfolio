@@ -17,10 +17,12 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 12;
 
 export default async function BlogPage() {
-    const initialPage = await getPostsPage({ limit: PAGE_SIZE }).catch((error) => {
-        console.warn("Could not fetch posts from Sanity:", error);
-        return { posts: [], hasMore: false };
-    });
+    const initialPage = await getPostsPage({ limit: PAGE_SIZE }).catch(
+        (error) => {
+            console.warn("Could not fetch posts from Sanity:", error);
+            return { posts: [], hasMore: false };
+        },
+    );
 
     return (
         <div className="min-h-screen text-foreground antialiased">
@@ -28,9 +30,12 @@ export default async function BlogPage() {
                 <BackLink href="/">Home</BackLink>
 
                 <header className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Blog</h1>
+                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                        Blog
+                    </h1>
                     <p className="text-lg leading-relaxed text-muted-foreground">
-                        Writing on software, web development, and things I learn.
+                        Writing on software, web development, and things I
+                        learn.
                     </p>
                     <div className="flex flex-row items-center gap-4">
                         <a
@@ -39,9 +44,12 @@ export default async function BlogPage() {
                             rel="noopener noreferrer"
                             className={buttonVariants({ variant: "outline" })}
                         >
-                            <Rss /> <ArrowUpRight/>
+                            <Rss /> <ArrowUpRight />
                         </a>
-                        {(await MarkdownRenderer({ content: "Or go to `https://oud-idk.dev/atom.xml`", className: "-my-4" }))}
+                        {await MarkdownRenderer({
+                            content: "Or go to `https://oud-idk.dev/atom.xml`",
+                            className: "-my-4",
+                        })}
                     </div>
                 </header>
 

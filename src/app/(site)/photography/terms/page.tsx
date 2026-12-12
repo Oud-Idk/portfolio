@@ -5,8 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Photography Terms",
-    description:
-        "What you can (and can't) do with my photos.",
+    description: "What you can (and can't) do with my photos.",
 };
 
 const TERMS = `Welcome! This is my terms and licence for all my images. It's mostly just common sense, on top of some freedom.
@@ -114,7 +113,7 @@ Photos I take of friends or just for fun are covered by the same [Acceptable Use
 I own the copyright to my photos. You're getting a free licence to use them as described here, not ownership of the photos themselves.
 
 # How to Claim (Event Photos)
-Message me with your ID that's written on your card, and provide a short, unique description of your fursuit/costume/shirt/whatever differentiates you from everyone else. Then I'll reach back to you, confirming that you will receive your image.`
+Message me with your ID that's written on your card, and provide a short, unique description of your fursuit/costume/shirt/whatever differentiates you from everyone else. Then I'll reach back to you, confirming that you will receive your image.`;
 
 export default async function PhotographyPage() {
     return (
@@ -123,5 +122,5 @@ export default async function PhotographyPage() {
             <MarkdownWithToc content={TERMS} />
             <PhotographyFooter className="mt-12" />
         </div>
-    )
+    );
 }

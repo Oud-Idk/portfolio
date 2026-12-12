@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { Check, Copy, Link2, Loader2, TriangleAlert, Upload } from "lucide-react";
+import {
+    Check,
+    Copy,
+    Link2,
+    Loader2,
+    TriangleAlert,
+    Upload,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,7 +68,9 @@ export function UploadPanel() {
 
     const patch = useCallback((id: string, changes: Partial<Item>) => {
         setItems((prev) =>
-            prev.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+            prev.map((item) =>
+                item.id === id ? { ...item, ...changes } : item,
+            ),
         );
     }, []);
 
@@ -97,14 +106,19 @@ export function UploadPanel() {
             for (const item of queued) {
                 patch(item.id, { status: "uploading", progress: 0 });
                 try {
-                    const result = await uploadFile(item.file, item.scope, (fraction) =>
-                        patch(item.id, { progress: fraction }),
+                    const result = await uploadFile(
+                        item.file,
+                        item.scope,
+                        (fraction) => patch(item.id, { progress: fraction }),
                     );
                     patch(item.id, { status: "done", progress: 1, result });
                 } catch (error) {
                     patch(item.id, {
                         status: "error",
-                        error: error instanceof Error ? error.message : "Upload failed.",
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : "Upload failed.",
                     });
                 }
             }
@@ -115,10 +129,15 @@ export function UploadPanel() {
     async function requestShareLink(item: Item) {
         if (!item.result) return;
         try {
-            patch(item.id, { shareUrl: await createShareLink(item.result.key) });
+            patch(item.id, {
+                shareUrl: await createShareLink(item.result.key),
+            });
         } catch (error) {
             patch(item.id, {
-                error: error instanceof Error ? error.message : "Could not create a link.",
+                error:
+                    error instanceof Error
+                        ? error.message
+                        : "Could not create a link.",
             });
         }
     }
@@ -141,8 +160,8 @@ export function UploadPanel() {
                 <CardHeader>
                     <CardTitle>Uploads</CardTitle>
                     <CardDescription>
-                        Files upload straight to object storage. You are identified by
-                        Cloudflare Access.
+                        Files upload straight to object storage. You are
+                        identified by Cloudflare Access.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="gap-4">
@@ -154,7 +173,9 @@ export function UploadPanel() {
                             id="upload-scope"
                             value={scopeMode}
                             disabled={!ready}
-                            onChange={(event) => setScopeMode(event.target.value as ScopeMode)}
+                            onChange={(event) =>
+                                setScopeMode(event.target.value as ScopeMode)
+                            }
                             className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-focus-ring disabled:opacity-50"
                         >
                             <option value="auto">
@@ -185,7 +206,10 @@ export function UploadPanel() {
                         <span className="font-medium text-foreground">
                             Drop files, or click to choose
                         </span>
-                        <span>Videos up to 200&nbsp;MB · other files up to 100&nbsp;MB</span>
+                        <span>
+                            Videos up to 200&nbsp;MB · other files up to
+                            100&nbsp;MB
+                        </span>
                     </button>
                     <input
                         ref={inputRef}
@@ -196,7 +220,9 @@ export function UploadPanel() {
                     />
 
                     {notice && (
-                        <p className="text-destructive text-xs font-medium">{notice}</p>
+                        <p className="text-destructive text-xs font-medium">
+                            {notice}
+                        </p>
                     )}
                 </CardContent>
             </Card>
@@ -232,11 +258,14 @@ function SessionLine({ session }: { session: UploadSession }) {
             <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                 <Check className="size-3.5" />
                 <span>
-                    Signed in{session.email ? ` as ${session.email}` : ""} via Cloudflare
-                    Access
+                    Signed in{session.email ? ` as ${session.email}` : ""} via
+                    Cloudflare Access
                 </span>
                 {session.logoutUrl && (
-                    <a href={session.logoutUrl} className="underline underline-offset-4">
+                    <a
+                        href={session.logoutUrl}
+                        className="underline underline-offset-4"
+                    >
                         Sign out
                     </a>
                 )}
@@ -248,7 +277,8 @@ function SessionLine({ session }: { session: UploadSession }) {
         return (
             <p className="text-destructive flex items-center gap-2 text-xs font-medium">
                 <TriangleAlert className="size-3.5" />
-                Uploads are disabled. Set CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD.
+                Uploads are disabled. Set CF_ACCESS_TEAM_DOMAIN and
+                CF_ACCESS_AUD.
             </p>
         );
     }
@@ -256,8 +286,8 @@ function SessionLine({ session }: { session: UploadSession }) {
     return (
         <p className="text-destructive flex items-center gap-2 text-xs font-medium">
             <TriangleAlert className="size-3.5" />
-            Not authenticated by Cloudflare Access. Check that your Access policy covers
-            /api/uploads/* as well as this page.
+            Not authenticated by Cloudflare Access. Check that your Access
+            policy covers /api/uploads/* as well as this page.
         </p>
     );
 }
@@ -278,13 +308,18 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                 <CardTitle className="flex flex-wrap items-center gap-2">
                     <span className="truncate">{item.file.name}</span>
                     <Badge variant="secondary">
-                        {item.scope === "media" ? "public media" : "private file"}
+                        {item.scope === "media"
+                            ? "public media"
+                            : "private file"}
                     </Badge>
                 </CardTitle>
                 <CardDescription className="flex items-center gap-2">
                     <span>{humanSize(item.file.size)}</span>
                     <span aria-hidden>·</span>
-                    <StatusLabel status={item.status} progress={item.progress} />
+                    <StatusLabel
+                        status={item.status}
+                        progress={item.progress}
+                    />
                 </CardDescription>
             </CardHeader>
 
@@ -299,7 +334,9 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                     >
                         <div
                             className="h-full bg-link transition-[width]"
-                            style={{ width: `${Math.round(item.progress * 100)}%` }}
+                            style={{
+                                width: `${Math.round(item.progress * 100)}%`,
+                            }}
                         />
                     </div>
                 )}
@@ -311,49 +348,53 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                     </p>
                 )}
 
-                {item.result && item.scope === "media" && item.result.publicUrl && (
-                    <>
-                        <div className="overflow-hidden rounded-md border border-border bg-muted/40">
-                            {item.result.contentType.startsWith("video/") ? (
-                                <video
-                                    className="block h-auto w-full"
-                                    src={item.result.publicUrl}
-                                    width={1600}
-                                    height={900}
-                                    muted
-                                    loop
-                                    autoPlay
-                                    playsInline
-                                />
-                            ) : (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                    src={item.result.publicUrl}
-                                    alt={item.file.name}
-                                    className="max-h-64 w-full object-contain"
-                                />
-                            )}
-                        </div>
+                {item.result &&
+                    item.scope === "media" &&
+                    item.result.publicUrl && (
+                        <>
+                            <div className="overflow-hidden rounded-md border border-border bg-muted/40">
+                                {item.result.contentType.startsWith(
+                                    "video/",
+                                ) ? (
+                                    <video
+                                        className="block h-auto w-full"
+                                        src={item.result.publicUrl}
+                                        width={1600}
+                                        height={900}
+                                        muted
+                                        loop
+                                        autoPlay
+                                        playsInline
+                                    />
+                                ) : (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={item.result.publicUrl}
+                                        alt={item.file.name}
+                                        className="max-h-64 w-full object-contain"
+                                    />
+                                )}
+                            </div>
 
-                        <CopyField
-                            label="Public URL"
-                            value={item.result.publicUrl}
-                            id={`${item.id}-url`}
-                            copied={copied}
-                            onCopy={onCopy}
-                        />
-                        {snippet && (
                             <CopyField
-                                label="Markdown"
-                                value={snippet}
-                                id={`${item.id}-md`}
+                                label="Public URL"
+                                value={item.result.publicUrl}
+                                id={`${item.id}-url`}
                                 copied={copied}
                                 onCopy={onCopy}
-                                mono
                             />
-                        )}
-                    </>
-                )}
+                            {snippet && (
+                                <CopyField
+                                    label="Markdown"
+                                    value={snippet}
+                                    id={`${item.id}-md`}
+                                    copied={copied}
+                                    onCopy={onCopy}
+                                    mono
+                                />
+                            )}
+                        </>
+                    )}
 
                 {item.result && item.scope === "files" && (
                     <>
@@ -370,7 +411,11 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                                 onCopy={onCopy}
                             />
                         ) : (
-                            <Button size="sm" variant="outline" onClick={onShare}>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={onShare}
+                            >
                                 <Link2 /> Create share link
                             </Button>
                         )}
@@ -381,7 +426,13 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
     );
 }
 
-function StatusLabel({ status, progress }: { status: ItemStatus; progress: number }) {
+function StatusLabel({
+    status,
+    progress,
+}: {
+    status: ItemStatus;
+    progress: number;
+}) {
     if (status === "uploading") {
         return (
             <span className="flex items-center gap-1.5">
@@ -397,7 +448,8 @@ function StatusLabel({ status, progress }: { status: ItemStatus; progress: numbe
             </span>
         );
     }
-    if (status === "error") return <span className="text-destructive">Failed</span>;
+    if (status === "error")
+        return <span className="text-destructive">Failed</span>;
     return <span>Queued</span>;
 }
 

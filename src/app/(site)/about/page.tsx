@@ -6,7 +6,8 @@ import { ContactForm } from "@/components/ContactForm";
 
 export const metadata: Metadata = {
     title: "About",
-    description: "About Dayton Glenn Japaryo — background, experience, and what I'm looking for.",
+    description:
+        "About Dayton Glenn Japaryo — background, experience, and what I'm looking for.",
 };
 
 const aboutContent = `
@@ -45,17 +46,28 @@ export default async function AboutPage() {
                 />
                 <BackLink href="/">Home</BackLink>
 
-                {(await MarkdownWithToc({ content: aboutContent }))}
+                {await MarkdownWithToc({ content: aboutContent })}
 
-                <ContactForm  />
+                <ContactForm />
 
                 <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
-                    <p>© {new Date().getFullYear()} Oud • Built with Next.js & Sanity</p>
+                    <p>
+                        © {new Date().getFullYear()} Oud • Built with Next.js &
+                        Sanity
+                    </p>
                     <div className="flex gap-4">
-                        <a href="https://github.com/Oud-Idk" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+                        <a
+                            href="https://github.com/Oud-Idk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-foreground"
+                        >
                             GitHub
                         </a>
-                        <a href="mailto:dayton@oud-idk.dev" className="hover:text-foreground">
+                        <a
+                            href="mailto:dayton@oud-idk.dev"
+                            className="hover:text-foreground"
+                        >
                             Email
                         </a>
                     </div>

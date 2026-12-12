@@ -58,8 +58,9 @@ export default async function PhotographyPage() {
                         photography.
                     </p>
                     <p>
-                        If you see yourself in one of the images here,
-                        feel uncomfortable, and want to take it down, please email/DM/message me!
+                        If you see yourself in one of the images here, feel
+                        uncomfortable, and want to take it down, please
+                        email/DM/message me!
                     </p>
 
                     <div className="flex flex-wrap items-center gap-3 pt-1">

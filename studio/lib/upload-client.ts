@@ -54,14 +54,21 @@ export function useUploadSession(): UploadSession {
                     });
                 } else {
                     setSession({
-                        status: response.status === 503 ? "unconfigured" : "unauthenticated",
+                        status:
+                            response.status === 503
+                                ? "unconfigured"
+                                : "unauthenticated",
                         email: null,
                         logoutUrl: null,
                     });
                 }
             } catch {
                 if (!cancelled) {
-                    setSession({ status: "unauthenticated", email: null, logoutUrl: null });
+                    setSession({
+                        status: "unauthenticated",
+                        email: null,
+                        logoutUrl: null,
+                    });
                 }
             }
         })();
@@ -92,9 +99,13 @@ async function presign(input: {
         credentials: "same-origin",
         body: JSON.stringify(input),
     });
-    const data = (await response.json().catch(() => ({}))) as { error?: string };
+    const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+    };
     if (!response.ok) {
-        throw new Error(data.error ?? `Could not sign the upload (${response.status}).`);
+        throw new Error(
+            data.error ?? `Could not sign the upload (${response.status}).`,
+        );
     }
     return data as PresignResult;
 }
@@ -122,7 +133,10 @@ function put(
         };
         xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 300) resolve();
-            else reject(new Error(`Storage rejected the upload (${xhr.status}).`));
+            else
+                reject(
+                    new Error(`Storage rejected the upload (${xhr.status}).`),
+                );
         };
         xhr.onerror = () => reject(new Error("Network error while uploading."));
         xhr.onabort = () => reject(new Error("Upload cancelled."));
@@ -147,22 +161,35 @@ export async function uploadFile(
 }
 
 /** Mint a signed, expiring link to a private object. */
-export async function createShareLink(key: string, ttlSeconds?: number): Promise<string> {
+export async function createShareLink(
+    key: string,
+    ttlSeconds?: number,
+): Promise<string> {
     const response = await fetch("/api/uploads/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({ key, ttlSeconds }),
     });
-    const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
+    const data = (await response.json().catch(() => ({}))) as {
+        url?: string;
+        error?: string;
+    };
     if (!response.ok || !data.url) {
-        throw new Error(data.error ?? `Could not create a link (${response.status}).`);
+        throw new Error(
+            data.error ?? `Could not create a link (${response.status}).`,
+        );
     }
     return data.url;
 }
 
 function altFromName(name: string): string {
-    return name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim() || "image";
+    return (
+        name
+            .replace(/\.[^.]+$/, "")
+            .replace(/[-_]+/g, " ")
+            .trim() || "image"
+    );
 }
 
 /**

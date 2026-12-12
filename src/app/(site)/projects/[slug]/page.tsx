@@ -21,10 +21,14 @@ export const revalidate = 60;
 
 export async function generateStaticParams() {
     const projects = await getProjects();
-    return projects.filter((project) => project.slug).map((project) => ({ slug: project.slug as string }));
+    return projects
+        .filter((project) => project.slug)
+        .map((project) => ({ slug: project.slug as string }));
 }
 
-export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+export async function generateMetadata({
+    params,
+}: ProjectPageProps): Promise<Metadata> {
     const { slug } = await params;
     const project = await getProject(slug);
 
@@ -65,13 +69,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     </h1>
 
                     {project.summary && (
-                        <MarkdownRenderer content={project.summary} className="-my-4 text-lg leading-relaxed text-muted-foreground" />
+                        <MarkdownRenderer
+                            content={project.summary}
+                            className="-my-4 text-lg leading-relaxed text-muted-foreground"
+                        />
                     )}
 
                     {project.tags && project.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                             {project.tags.map((tag) => (
-                                <Badge key={tag} variant="secondary" className="font-normal">
+                                <Badge
+                                    key={tag}
+                                    variant="secondary"
+                                    className="font-normal"
+                                >
                                     {tag}
                                 </Badge>
                             ))}
@@ -90,9 +101,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                                 href={project.githubUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={buttonVariants({ variant: "outline", size: "sm" })}
+                                className={buttonVariants({
+                                    variant: "outline",
+                                    size: "sm",
+                                })}
                             >
-                                Source <ArrowUpRight/>
+                                Source <ArrowUpRight />
                             </a>
                         )}
 
@@ -103,7 +117,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                                 rel="noopener noreferrer"
                                 className={buttonVariants({ size: "sm" })}
                             >
-                                Live <ArrowUpRight/>
+                                Live <ArrowUpRight />
                             </a>
                         )}
                     </div>
@@ -123,7 +137,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 <Separator />
 
                 {project.content ? (
-                    (await MarkdownWithToc({ content: project.content }))
+                    await MarkdownWithToc({ content: project.content })
                 ) : (
                     <p className="text-sm text-muted-foreground">
                         This project doesn&apos;t have a write-up yet.
