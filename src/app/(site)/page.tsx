@@ -39,117 +39,115 @@ The best software doesn’t show off. The best one simply works. Whether that me
 
 export default async function Home() {
     return (
-        <div className="min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex flex-col gap-8">
-                <section className="flex flex-col items-start gap-2">
-                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                        Hi, I&apos;m Dayton Glenn Japaryo.
-                    </h1>
+        <main className="flex flex-col gap-8">
+            <section className="flex flex-col items-start gap-2">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Hi, I&apos;m Dayton Glenn Japaryo.
+                </h1>
 
-                    <TypingQuote />
+                <TypingQuote />
 
-                    <div className="flex flex-col items-center sm:flex-row sm:items-center sm:w-fit w-full gap-2">
-                        <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:flex-row">
-                            <a
-                                href="mailto:dayton@oud-idk.dev"
-                                className={buttonVariants()}
-                            >
-                                Get in touch
-                            </a>
-
-                            <Link
-                                href="/about"
-                                prefetch={false}
-                                className={buttonVariants({ variant: "ghost" })}
-                            >
-                                About me
-                            </Link>
-
-                            <Link
-                                href="/photography"
-                                prefetch={false}
-                                className={buttonVariants({ variant: "ghost" })}
-                            >
-                                Photography
-                            </Link>
-                        </div>
-
-                        {await MarkdownRenderer({
-                            content: "Or email `dayton@oud-idk.dev`",
-                            className: "-my-4 sm:text-left text-center",
-                        })}
-                    </div>
-                    <Socials />
-                </section>
-
-                {await MarkdownRenderer({ content: mainContent })}
-
-                <Separator />
-
-                <section className="flex flex-col gap-6 defer-section">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-xl font-bold tracking-tight">
-                                Some Projects
-                            </h2>
-                        </div>
-
-                        <Link
-                            href="/admin/uploads"
-                            prefetch={false}
-                            className={buttonVariants({
-                                variant: "ghost",
-                                size: "sm",
-                            })}
-                        >
-                            Uploads <ArrowUpRight />
-                        </Link>
-                    </div>
-
-                    <Projects />
-                </section>
-
-                <Separator />
-
-                {await MarkdownRenderer({
-                    content: otherContent,
-                    className: "defer-section",
-                })}
-
-                <Separator />
-
-                <BlogPosts />
-
-                <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
-                    <p>
-                        © {new Date().getFullYear()} Oud • Built with Next.js &
-                        Sanity
-                    </p>
-                    <div className="flex gap-4">
-                        <Link
-                            href="/for-the-furries"
-                            prefetch={false}
-                            className="hover:text-foreground"
-                        >
-                            For the furries &gt;:3
-                        </Link>
-                        <a
-                            href="https://github.com/Oud-Idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="hover:text-foreground"
-                        >
-                            GitHub
-                        </a>
+                <div className="flex flex-col items-center sm:flex-row sm:items-center sm:w-fit w-full gap-2">
+                    <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:flex-row">
                         <a
                             href="mailto:dayton@oud-idk.dev"
-                            className="hover:text-foreground"
+                            className={buttonVariants()}
                         >
-                            Email
+                            Get in touch
                         </a>
+
+                        <Link
+                            href="/about"
+                            prefetch={false}
+                            className={buttonVariants({ variant: "ghost" })}
+                        >
+                            About me
+                        </Link>
+
+                        <Link
+                            href="/photography"
+                            prefetch={false}
+                            className={buttonVariants({ variant: "ghost" })}
+                        >
+                            Photography
+                        </Link>
                     </div>
-                </footer>
-            </main>
-        </div>
+
+                    {await MarkdownRenderer({
+                        content: "Or email `dayton@oud-idk.dev`",
+                        className: "-my-4 sm:text-left text-center",
+                    })}
+                </div>
+                <Socials />
+            </section>
+
+            {await MarkdownRenderer({ content: mainContent })}
+
+            <Separator />
+
+            <section className="flex flex-col gap-6 defer-section">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h2 className="text-xl font-bold tracking-tight">
+                            Some Projects
+                        </h2>
+                    </div>
+
+                    <Link
+                        href="/admin/uploads"
+                        prefetch={false}
+                        className={buttonVariants({
+                            variant: "ghost",
+                            size: "sm",
+                        })}
+                    >
+                        Uploads <ArrowUpRight />
+                    </Link>
+                </div>
+
+                <Projects />
+            </section>
+
+            <Separator />
+
+            {await MarkdownRenderer({
+                content: otherContent,
+                className: "defer-section",
+            })}
+
+            <Separator />
+
+            <BlogPosts />
+
+            <footer className="flex items-center justify-between border-t border-border pt-8 text-xs text-muted-foreground">
+                <p>
+                    © {new Date().getFullYear()} Oud • Built with Next.js &
+                    Sanity
+                </p>
+                <div className="flex gap-4">
+                    <Link
+                        href="/for-the-furries"
+                        prefetch={false}
+                        className="hover:text-foreground"
+                    >
+                        For the furries &gt;:3
+                    </Link>
+                    <a
+                        href="https://github.com/Oud-Idk"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-foreground"
+                    >
+                        GitHub
+                    </a>
+                    <a
+                        href="mailto:dayton@oud-idk.dev"
+                        className="hover:text-foreground"
+                    >
+                        Email
+                    </a>
+                </div>
+            </footer>
+        </main>
     );
 }

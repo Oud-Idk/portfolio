@@ -83,113 +83,111 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
     const takenAt = photo.takenAt ? new Date(photo.takenAt) : null;
 
     return (
-        <div className="relative min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex flex-col gap-6">
-                <BackLink href="/photography">All photos</BackLink>
+        <main className="flex flex-col gap-6">
+            <BackLink href="/photography">All photos</BackLink>
 
-                <header className="flex flex-col gap-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <h1 className="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">
-                            {photo.title}
-                        </h1>
-                        {takenAt && (
-                            <time
-                                dateTime={photo.takenAt}
-                                className="shrink-0 font-mono text-sm text-muted-foreground"
-                            >
-                                {takenAt.toLocaleDateString("en-US", {
-                                    year: "numeric",
-                                    month: "long",
-                                    day: "numeric",
-                                })}
-                            </time>
-                        )}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        {photo.featured && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-background">
-                                <Star
-                                    aria-hidden="true"
-                                    className="size-3 fill-current"
-                                />
-                                featured
-                            </span>
-                        )}
-
-                        {photo.tags && photo.tags.length > 0 && (
-                            <ul className="flex flex-wrap gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
-                                {photo.tags.map((tag) => (
-                                    <li key={tag}>#{tag}</li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-                </header>
-
-                <figure className="flex flex-col gap-3">
-                    <Image
-                        src={imageUrl(photo.image, 2000)}
-                        alt={photo.alt}
-                        width={width}
-                        height={height}
-                        priority
-                        sizes="(min-width: 1024px) 90vw, 100vw"
-                        className="mx-auto h-auto max-h-[70vh] w-auto max-w-full rounded-2xl border-3 border-border bg-surface object-contain shadow-md shadow-background"
-                    />
-
-                    {photo.caption && (
-                        <figcaption className="px-0.5 text-sm leading-relaxed text-muted-foreground">
-                            {photo.caption}
-                        </figcaption>
+            <header className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+                        {photo.title}
+                    </h1>
+                    {takenAt && (
+                        <time
+                            dateTime={photo.takenAt}
+                            className="shrink-0 font-mono text-sm text-muted-foreground"
+                        >
+                            {takenAt.toLocaleDateString("en-US", {
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                            })}
+                        </time>
                     )}
-                </figure>
+                </div>
 
-                {photo.description && (
-                    <p className="max-w-3xl whitespace-pre-line text-base leading-relaxed text-foreground/90">
-                        {photo.description}
-                    </p>
+                <div className="flex flex-wrap items-center gap-3">
+                    {photo.featured && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-background">
+                            <Star
+                                aria-hidden="true"
+                                className="size-3 fill-current"
+                            />
+                            featured
+                        </span>
+                    )}
+
+                    {photo.tags && photo.tags.length > 0 && (
+                        <ul className="flex flex-wrap gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+                            {photo.tags.map((tag) => (
+                                <li key={tag}>#{tag}</li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </header>
+
+            <figure className="flex flex-col gap-3">
+                <Image
+                    src={imageUrl(photo.image, 2000)}
+                    alt={photo.alt}
+                    width={width}
+                    height={height}
+                    priority
+                    sizes="(min-width: 1024px) 90vw, 100vw"
+                    className="mx-auto h-auto max-h-[70vh] w-auto max-w-full rounded-2xl border-3 border-border bg-surface object-contain shadow-md shadow-background"
+                />
+
+                {photo.caption && (
+                    <figcaption className="px-0.5 text-sm leading-relaxed text-muted-foreground">
+                        {photo.caption}
+                    </figcaption>
+                )}
+            </figure>
+
+            {photo.description && (
+                <p className="max-w-3xl whitespace-pre-line text-base leading-relaxed text-foreground/90">
+                    {photo.description}
+                </p>
+            )}
+
+            <Separator className="mt-2" />
+
+            <nav
+                aria-label="Photo navigation"
+                className="flex flex-col justify-between gap-3 sm:flex-row"
+            >
+                {previous ? (
+                    <Link
+                        href={photoHref(previous)}
+                        prefetch={false}
+                        className={cn(
+                            buttonVariants({ variant: "ghost" }),
+                            "h-auto max-w-full justify-start px-0 sm:max-w-[45%]",
+                        )}
+                    >
+                        <ArrowLeft className="shrink-0" />
+                        <span className="truncate">{previous.title}</span>
+                    </Link>
+                ) : (
+                    <span />
                 )}
 
-                <Separator className="mt-2" />
+                {next && (
+                    <Link
+                        href={photoHref(next)}
+                        prefetch={false}
+                        className={cn(
+                            buttonVariants({ variant: "ghost" }),
+                            "h-auto max-w-full justify-end px-0 text-right sm:ml-auto sm:max-w-[45%]",
+                        )}
+                    >
+                        <span className="truncate">{next.title}</span>
+                        <ArrowRight className="shrink-0" />
+                    </Link>
+                )}
+            </nav>
 
-                <nav
-                    aria-label="Photo navigation"
-                    className="flex flex-col justify-between gap-3 sm:flex-row"
-                >
-                    {previous ? (
-                        <Link
-                            href={photoHref(previous)}
-                            prefetch={false}
-                            className={cn(
-                                buttonVariants({ variant: "ghost" }),
-                                "h-auto max-w-full justify-start px-0 sm:max-w-[45%]",
-                            )}
-                        >
-                            <ArrowLeft className="shrink-0" />
-                            <span className="truncate">{previous.title}</span>
-                        </Link>
-                    ) : (
-                        <span />
-                    )}
-
-                    {next && (
-                        <Link
-                            href={photoHref(next)}
-                            prefetch={false}
-                            className={cn(
-                                buttonVariants({ variant: "ghost" }),
-                                "h-auto max-w-full justify-end px-0 text-right sm:ml-auto sm:max-w-[45%]",
-                            )}
-                        >
-                            <span className="truncate">{next.title}</span>
-                            <ArrowRight className="shrink-0" />
-                        </Link>
-                    )}
-                </nav>
-
-                <PhotographyFooter />
-            </main>
-        </div>
+            <PhotographyFooter />
+        </main>
     );
 }

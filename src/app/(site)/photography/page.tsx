@@ -36,72 +36,70 @@ export default async function PhotographyPage() {
     });
 
     return (
-        <div className="relative min-h-screen text-foreground antialiased overflow-visible">
-            <main className="mx-auto flex flex-col gap-4 overflow-visible">
-                <BackLink href="/">Home</BackLink>
+        <main className="flex flex-col gap-4 overflow-visible">
+            <BackLink href="/">Home</BackLink>
 
-                <header className="flex flex-col gap-4">
-                    <h1 className="max-w-4xl text-4xl font-bold sm:text-5xl">
-                        Things I pointed a camera at.
-                    </h1>
+            <header className="flex flex-col gap-4">
+                <h1 className="max-w-4xl text-4xl font-bold sm:text-5xl">
+                    Things I pointed a camera at.
+                </h1>
 
-                    <p className="leading-relaxed">
-                        Writing memory-safe code on weekdays, chasing colorful
-                        creatures on weekends. Mostly chaos, people in fursuits,
-                        and the occasional cityscape, wildlife, or bit of street
-                        photography.
-                    </p>
-                    <p>
-                        If you see yourself in one of the images here, feel
-                        uncomfortable, and want to take it down, please
-                        email/DM/message me!
-                    </p>
+                <p className="leading-relaxed">
+                    Writing memory-safe code on weekdays, chasing colorful
+                    creatures on weekends. Mostly chaos, people in fursuits, and
+                    the occasional cityscape, wildlife, or bit of street
+                    photography.
+                </p>
+                <p>
+                    If you see yourself in one of the images here, feel
+                    uncomfortable, and want to take it down, please
+                    email/DM/message me!
+                </p>
 
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                        <a
-                            href="https://instagram.com/oud_idk"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({
-                                variant: "outline",
-                                size: "sm",
-                            })}
-                        >
-                            <SiInstagram /> <span>More on Instagram</span>{" "}
-                            <ArrowUpRight />
-                        </a>
-                        <Link
-                            href="/photography/terms"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost" })}
-                        >
-                            Terms & Licence
-                        </Link>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <a
+                        href="https://instagram.com/oud_idk"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonVariants({
+                            variant: "outline",
+                            size: "sm",
+                        })}
+                    >
+                        <SiInstagram /> <span>More on Instagram</span>{" "}
+                        <ArrowUpRight />
+                    </a>
+                    <Link
+                        href="/photography/terms"
+                        prefetch={false}
+                        className={buttonVariants({ variant: "ghost" })}
+                    >
+                        Terms & Licence
+                    </Link>
 
-                        <span className="inline-flex items-center gap-1.5 font-bold px-3 py-1.5">
-                            NOT FOR HIRE!!!
-                        </span>
-                    </div>
-                </header>
-
-                <div className="flex items-center gap-3">
-                    <Separator className="flex-1" />
-                    <Camera
-                        aria-hidden="true"
-                        className="size-4 text-muted-foreground"
-                    />
-                    <Separator className="flex-1" />
+                    <span className="inline-flex items-center gap-1.5 font-bold px-3 py-1.5">
+                        NOT FOR HIRE!!!
+                    </span>
                 </div>
+            </header>
 
-                <PhotoGallery
-                    initialPhotos={galleryPhotos}
-                    initialHasMore={initialPage.hasMore}
-                    facets={facets}
-                    pageSize={PAGE_SIZE}
+            <div className="flex items-center gap-3">
+                <Separator className="flex-1" />
+                <Camera
+                    aria-hidden="true"
+                    className="size-4 text-muted-foreground"
                 />
+                <Separator className="flex-1" />
+            </div>
 
-                <PhotographyFooter />
-            </main>
-        </div>
+            <PhotoGallery
+                initialPhotos={galleryPhotos}
+                initialHasMore={initialPage.hasMore}
+                facets={facets}
+                pageSize={PAGE_SIZE}
+            />
+
+            <PhotographyFooter />
+        </main>
     );
 }

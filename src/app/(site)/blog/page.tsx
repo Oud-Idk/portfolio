@@ -25,46 +25,43 @@ export default async function BlogPage() {
     );
 
     return (
-        <div className="min-h-screen text-foreground antialiased">
-            <main className="mx-auto flex flex-col gap-8">
-                <BackLink href="/">Home</BackLink>
+        <main className="flex flex-col gap-8">
+            <BackLink href="/">Home</BackLink>
 
-                <header className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                        Blog
-                    </h1>
-                    <p className="text-lg leading-relaxed text-muted-foreground">
-                        Writing on software, web development, and things I
-                        learn.
-                    </p>
-                    <div className="flex flex-row items-center gap-4">
-                        <a
-                            href="https://oud-idk.dev/atom.xml"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={buttonVariants({ variant: "outline" })}
-                        >
-                            <Rss /> <ArrowUpRight />
-                        </a>
-                        {await MarkdownRenderer({
-                            content: "Or go to `https://oud-idk.dev/atom.xml`",
-                            className: "-my-4",
-                        })}
-                    </div>
-                </header>
+            <header className="flex flex-col gap-2">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    Blog
+                </h1>
+                <p className="text-lg leading-relaxed text-muted-foreground">
+                    Writing on software, web development, and things I learn.
+                </p>
+                <div className="flex flex-row items-center gap-4">
+                    <a
+                        href="https://oud-idk.dev/atom.xml"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonVariants({ variant: "outline" })}
+                    >
+                        <Rss /> <ArrowUpRight />
+                    </a>
+                    {await MarkdownRenderer({
+                        content: "Or go to `https://oud-idk.dev/atom.xml`",
+                        className: "-my-4",
+                    })}
+                </div>
+            </header>
 
-                <Separator />
+            <Separator />
 
-                <BlogExplorer
-                    initialPosts={initialPage.posts}
-                    initialHasMore={initialPage.hasMore}
-                    pageSize={PAGE_SIZE}
-                />
+            <BlogExplorer
+                initialPosts={initialPage.posts}
+                initialHasMore={initialPage.hasMore}
+                pageSize={PAGE_SIZE}
+            />
 
-                <Separator />
+            <Separator />
 
-                <NewsletterSignup />
-            </main>
-        </div>
+            <NewsletterSignup />
+        </main>
     );
 }

@@ -117,10 +117,10 @@ Message me with your ID that's written on your card, and provide a short, unique
 
 export default async function PhotographyPage() {
     return (
-        <div>
+        <>
             <BackLink href="/photography">Photography</BackLink>
             <MarkdownWithToc content={TERMS} />
             <PhotographyFooter className="mt-12" />
-        </div>
+        </>
     );
 }

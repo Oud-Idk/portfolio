@@ -58,85 +58,83 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     const stats = post.content ? readingTime(post.content) : null;
 
     return (
-        <div className="min-h-screen text-foreground antialiased">
+        <main className="flex flex-col gap-4">
             <ReadingProgress />
-            <main className="mx-auto flex flex-col gap-4">
-                <BackLink href="/blog">All posts</BackLink>
+            <BackLink href="/blog">All posts</BackLink>
 
-                <header className="flex flex-col">
-                    <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                        {post.title}
-                    </h1>
+            <header className="flex flex-col">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+                    {post.title}
+                </h1>
 
-                    {post.excerpt && (
-                        <p className="text-lg leading-relaxed text-muted-foreground mt-0.5">
-                            {post.excerpt}
-                        </p>
-                    )}
-
-                    {post.featured && (
-                        <p className="text-sm font-semibold w-fit text-success mt-0.5">
-                            Featured
-                        </p>
-                    )}
-
-                    {post.tags && post.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                            {post.tags.map((tag) => (
-                                <Badge
-                                    key={tag}
-                                    variant="secondary"
-                                    className="font-normal"
-                                >
-                                    {tag}
-                                </Badge>
-                            ))}
-                        </div>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground mt-1">
-                        {post.publishedAt && (
-                            <time dateTime={post.publishedAt}>
-                                {new Date(post.publishedAt).toLocaleDateString(
-                                    "en-US",
-                                    {
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric",
-                                    },
-                                )}
-                            </time>
-                        )}
-                        {post.author && <span>By {post.author}</span>}
-                        {stats && <span>{stats.minutes} min read</span>}
-                    </div>
-                </header>
-
-                {post.coverImage && (
-                    <Image
-                        src={imageUrl(post.coverImage)}
-                        alt={post.title}
-                        width={1600}
-                        height={900}
-                        priority
-                        className="w-full rounded-xl border border-border"
-                    />
-                )}
-
-                <Separator />
-
-                {post.content ? (
-                    await MarkdownWithToc({ content: post.content })
-                ) : (
-                    <p className="text-sm text-muted-foreground">
-                        This post doesn&apos;t have content yet.
+                {post.excerpt && (
+                    <p className="text-lg leading-relaxed text-muted-foreground mt-0.5">
+                        {post.excerpt}
                     </p>
                 )}
 
-                <Separator />
+                {post.featured && (
+                    <p className="text-sm font-semibold w-fit text-success mt-0.5">
+                        Featured
+                    </p>
+                )}
 
-                <NewsletterSignup />
-            </main>
-        </div>
+                {post.tags && post.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                        {post.tags.map((tag) => (
+                            <Badge
+                                key={tag}
+                                variant="secondary"
+                                className="font-normal"
+                            >
+                                {tag}
+                            </Badge>
+                        ))}
+                    </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground mt-1">
+                    {post.publishedAt && (
+                        <time dateTime={post.publishedAt}>
+                            {new Date(post.publishedAt).toLocaleDateString(
+                                "en-US",
+                                {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                },
+                            )}
+                        </time>
+                    )}
+                    {post.author && <span>By {post.author}</span>}
+                    {stats && <span>{stats.minutes} min read</span>}
+                </div>
+            </header>
+
+            {post.coverImage && (
+                <Image
+                    src={imageUrl(post.coverImage)}
+                    alt={post.title}
+                    width={1600}
+                    height={900}
+                    priority
+                    className="w-full rounded-xl border border-border"
+                />
+            )}
+
+            <Separator />
+
+            {post.content ? (
+                await MarkdownWithToc({ content: post.content })
+            ) : (
+                <p className="text-sm text-muted-foreground">
+                    This post doesn&apos;t have content yet.
+                </p>
+            )}
+
+            <Separator />
+
+            <NewsletterSignup />
+        </main>
     );
 }
