@@ -142,10 +142,11 @@ export default async function ForTheFurriesPage() {
                     return (
                         <Card
                             key={c.title}
-                            className="p-4 px-5 gap-2 rounded-non border-6 border-indigo-500"
+                            className="p-4 px-5 gap-2 hover:-translate-y-1 transition-all duration-300 ease-out motion-reduce:hover:scale-100
+                            border-border hover:border-foreground/20 motion-reduce:hover:border-border border-2"
                         >
-                            <div className="flex flex-col sm:flex-row gap-2 items-center">
-                                <Icon className="text-amber-500" />
+                            <div className="flex flex-col sm:flex-row gap-4 items-center">
+                                <Icon className="text-amber-500" size={32} />
                                 <h1 className="font-bold text-2xl text-amber-500">
                                     {c.title}
                                 </h1>
@@ -165,6 +166,7 @@ export default async function ForTheFurriesPage() {
                 </p>
                 <Projects />
             </div>
+            <Separator/>
             <div>
                 <h1 className="text-5xl font-bold text-amber-500 mb-2">
                     Blog Posts
