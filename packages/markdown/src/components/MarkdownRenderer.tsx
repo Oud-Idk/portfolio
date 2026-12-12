@@ -3,7 +3,11 @@ import { MarkdownAsync, type Components } from "react-markdown";
 import type { PluggableList } from "unified";
 
 import { getLinguist } from "../lib/linguist";
-import { hasMath, rehypePluginsFor, remarkPlugins } from "../lib/markdown-plugins";
+import {
+    hasMath,
+    rehypePluginsFor,
+    remarkPlugins,
+} from "../lib/markdown-plugins";
 import { rehypeCollectHeadings, type TocItem } from "../lib/markdown-toc";
 import { CopyButton } from "./CopyButton";
 
@@ -35,13 +39,20 @@ interface PreProps extends React.HTMLAttributes<HTMLPreElement> {
     node?: unknown;
 }
 
-
 const CodeBlock = (raw: PreProps) => {
-    const { children, className, "data-language": language, ...props } = withoutNode(raw);
+    const {
+        children,
+        className,
+        "data-language": language,
+        ...props
+    } = withoutNode(raw);
 
     if (!language && !className?.includes("shiki")) {
         return (
-            <pre className={`${className ?? ""} border border-border rounded-xl`} {...props}>
+            <pre
+                className={`${className ?? ""} border border-border rounded-xl`}
+                {...props}
+            >
                 {children}
             </pre>
         );
@@ -53,12 +64,17 @@ const CodeBlock = (raw: PreProps) => {
     return (
         <div className="relative group bg-surface my-4 rounded-xl border border-border overflow-hidden shadow-xs transition-all">
             <div className="flex items-center justify-between px-4 py-2 border-b border-border-subtle bg-surface/50 text-xs font-mono text-muted-foreground">
-                <span className="font-medium tracking-wide uppercase">{languageName ?? language}</span>
+                <span className="font-medium tracking-wide uppercase">
+                    {languageName ?? language}
+                </span>
                 <CopyButton code={code} />
             </div>
 
             <div className="p-3 overflow-x-auto text-sm min-h-10">
-                <pre className={`${className ?? ""} bg-transparent! p-0! m-0!`} {...props}>
+                <pre
+                    className={`${className ?? ""} bg-transparent! p-0! m-0!`}
+                    {...props}
+                >
                     {children}
                 </pre>
             </div>
@@ -71,13 +87,24 @@ const markdownComponents: Components & Record<string, React.ElementType> = {
         return <hr className="my-8 border-border" />;
     },
     p({ children }) {
-        return <p className="mb-4 leading-relaxed text-foreground">{children}</p>;
+        return (
+            <p className="mb-4 leading-relaxed text-foreground">{children}</p>
+        );
     },
-    code(raw: React.ComponentProps<"code"> & { "data-block"?: string; node?: unknown }) {
+    code(
+        raw: React.ComponentProps<"code"> & {
+            "data-block"?: string;
+            node?: unknown;
+        },
+    ) {
         const { className, children, ...props } = withoutNode(raw);
 
         if ("data-block" in props) {
-            return <code className={className} {...props}>{children}</code>;
+            return (
+                <code className={className} {...props}>
+                    {children}
+                </code>
+            );
         }
 
         return (
@@ -143,16 +170,25 @@ export interface MarkdownRendererProps {
  * are expensive (~1s+ cold each), and the body copy rarely changes, so we
  * render once per unique (content, headings) key and reuse the elements.
  */
-const markdownCache = new Map<string, Promise<{ body: ReactNode; headings: TocItem[] }>>();
+const markdownCache = new Map<
+    string,
+    Promise<{ body: ReactNode; headings: TocItem[] }>
+>();
 
-function getMarkdownBody(content: string, headings?: TocItem[]): Promise<ReactNode> {
+function getMarkdownBody(
+    content: string,
+    headings?: TocItem[],
+): Promise<ReactNode> {
     return getMarkdown(content, headings !== undefined).then((r) => {
         if (headings !== undefined) headings.push(...r.headings);
         return r.body;
     });
 }
 
-function getMarkdown(content: string, collectToc: boolean): Promise<{ body: ReactNode; headings: TocItem[] }> {
+function getMarkdown(
+    content: string,
+    collectToc: boolean,
+): Promise<{ body: ReactNode; headings: TocItem[] }> {
     const key = `${collectToc ? "toc" : "plain"}:${content}`;
     let hit = markdownCache.get(key);
     if (!hit) {
@@ -163,26 +199,33 @@ function getMarkdown(content: string, collectToc: boolean): Promise<{ body: Reac
         const rehypeLoader = (): PluggableList => {
             return (
                 collectToc
-                    ? [...rehypePluginsFor(content), [rehypeCollectHeadings, { into: collected }]]
+                    ? [
+                          ...rehypePluginsFor(content),
+                          [rehypeCollectHeadings, { into: collected }],
+                      ]
                     : rehypePluginsFor(content)
             ) as PluggableList;
         };
 
         hit = Promise.resolve(rehypeLoader()).then((rehype) =>
-                MarkdownAsync({
-                    remarkPlugins,
-                    rehypePlugins: rehype,
-                    components: markdownComponents,
-                    children: content,
-                }).then((body) => ({ body, headings: collected }))
-            );
+            MarkdownAsync({
+                remarkPlugins,
+                rehypePlugins: rehype,
+                components: markdownComponents,
+                children: content,
+            }).then((body) => ({ body, headings: collected })),
+        );
         hit.catch(() => markdownCache.delete(key));
         markdownCache.set(key, hit);
     }
     return hit;
 }
 
-export async function MarkdownRenderer({ content, className, headings }: MarkdownRendererProps) {
+export async function MarkdownRenderer({
+    content,
+    className,
+    headings,
+}: MarkdownRendererProps) {
     // Must await to render elements for ToC
     const body = await getMarkdownBody(content ?? "", headings);
 
@@ -196,7 +239,7 @@ export async function MarkdownRenderer({ content, className, headings }: Markdow
                 />
             )}
             <div
-            className={`
+                className={`
                 prose dark:prose-invert max-w-none w-full wrap-break-word
                 prose-headings:scroll-mt-24
                 prose-headings:text-foreground prose-headings:font-semibold prose-headings:tracking-tight prose-h1:mt-8
@@ -204,11 +247,11 @@ export async function MarkdownRenderer({ content, className, headings }: Markdow
                 prose-blockquote:border-l-brand prose-blockquote:py-0.5 prose-blockquote:px-4 prose-blockquote:rounded-r-xl prose-blockquote:not-italic
                 prose-pre:bg-surface
                 prose-img:rounded-xl prose-img:border prose-img:border-border
-                ${className ?? ''} 
+                ${className ?? ""} 
             `}
-        >
-            {body}
-        </div>
+            >
+                {body}
+            </div>
         </>
     );
 }

@@ -15,8 +15,10 @@ import {
 import { sendContactEmail } from "@/app/actions/contact";
 import { cn } from "cn";
 
-export function ContactForm({className}: {className?: string}) {
-    const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+export function ContactForm({ className }: { className?: string }) {
+    const [status, setStatus] = useState<
+        "idle" | "loading" | "success" | "error"
+    >("idle");
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
@@ -47,7 +49,11 @@ export function ContactForm({className}: {className?: string}) {
                     Thanks for reaching out, I&apos;ll get back to you soon!
                 </CardDescription>
                 <div className="mt-4">
-                    <Button variant="ghost" size="sm" onClick={() => setStatus("idle")}>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setStatus("idle")}
+                    >
                         Send another message
                     </Button>
                 </div>
@@ -56,13 +62,19 @@ export function ContactForm({className}: {className?: string}) {
     }
 
     return (
-        <Card className={cn("relative overflow-hidden bg-card/50 backdrop-blur-sm", className)}>
+        <Card
+            className={cn(
+                "relative overflow-hidden bg-card/50 backdrop-blur-sm",
+                className,
+            )}
+        >
             <CardHeader>
                 <CardTitle className="text-2xl font-bold tracking-tight">
                     Drop me a message
                 </CardTitle>
                 <CardDescription>
-                    Got a project idea, question, or just want to connect? Hit me up!
+                    Got a project idea, question, or just want to connect? Hit
+                    me up!
                 </CardDescription>
             </CardHeader>
 
@@ -106,7 +118,8 @@ export function ContactForm({className}: {className?: string}) {
 
                     {status === "error" && (
                         <p className="text-xs font-medium text-destructive">
-                            {errorMessage ?? "Something went wrong sending your message. Please try again!"}
+                            {errorMessage ??
+                                "Something went wrong sending your message. Please try again!"}
                         </p>
                     )}
 

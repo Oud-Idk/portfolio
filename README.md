@@ -131,10 +131,11 @@ multi-select with any/all matching, plus orientation (portrait/landscape/square,
 with a small tolerance around 1:1), featured-only, and a year filter that appears
 once photos span more than one year. Results can be sorted by curated order,
 newest, oldest, or title, and search results default to relevance ranking (title
+
 > alt > caption > description, with tags matching but not scoring). Add photos in
-the Studio; each one needs an image and descriptive alt text. The gallery keeps
-each photo's original aspect ratio and serves it from Sanity's CDN through the
-existing custom image loader.
+> the Studio; each one needs an image and descriptive alt text. The gallery keeps
+> each photo's original aspect ratio and serves it from Sanity's CDN through the
+> existing custom image loader.
 
 Each card links to `/photography/<slug>`. Set a slug in the Studio for a clean
 URL; photos without one fall back to their Sanity document id. The photo page
@@ -234,12 +235,16 @@ R2 setup:
 
 ```json
 [
-  {
-    "AllowedOrigins": ["https://oud-idk.dev"],
-    "AllowedMethods": ["PUT"],
-    "AllowedHeaders": ["content-type", "content-disposition", "cache-control"],
-    "MaxAgeSeconds": 3600
-  }
+    {
+        "AllowedOrigins": ["https://oud-idk.dev"],
+        "AllowedMethods": ["PUT"],
+        "AllowedHeaders": [
+            "content-type",
+            "content-disposition",
+            "cache-control"
+        ],
+        "MaxAgeSeconds": 3600
+    }
 ]
 ```
 

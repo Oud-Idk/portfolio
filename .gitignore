@@ -26,8 +26,6 @@
 studio/.sanity/
 studio/dist/
 
-# local perf/screenshot scratch output from scripts/
-/.smoke/
 /out/
 
 # production

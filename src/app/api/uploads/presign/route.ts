@@ -45,13 +45,18 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    const identity = await verifyAccessToken(request.headers.get(ACCESS_JWT_HEADER));
+    const identity = await verifyAccessToken(
+        request.headers.get(ACCESS_JWT_HEADER),
+    );
     if (!identity) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!isS3Configured()) {
-        return NextResponse.json({ error: "Object storage is not configured." }, { status: 503 });
+        return NextResponse.json(
+            { error: "Object storage is not configured." },
+            { status: 503 },
+        );
     }
 
     let body: PresignBody;
@@ -70,13 +75,22 @@ export async function POST(request: NextRequest) {
         );
     }
     if (typeof filename !== "string" || !filename.trim()) {
-        return NextResponse.json({ error: "filename is required" }, { status: 400 });
+        return NextResponse.json(
+            { error: "filename is required" },
+            { status: 400 },
+        );
     }
     if (typeof contentType !== "string" || !contentType.trim()) {
-        return NextResponse.json({ error: "contentType is required" }, { status: 400 });
+        return NextResponse.json(
+            { error: "contentType is required" },
+            { status: 400 },
+        );
     }
     if (typeof size !== "number") {
-        return NextResponse.json({ error: "size (bytes) is required" }, { status: 400 });
+        return NextResponse.json(
+            { error: "size (bytes) is required" },
+            { status: 400 },
+        );
     }
 
     const validation = validateUpload(scope as UploadScope, contentType, size);
@@ -101,6 +115,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(result);
     } catch (error) {
         console.error("Failed to presign upload:", error);
-        return NextResponse.json({ error: "Could not sign the upload." }, { status: 500 });
+        return NextResponse.json(
+            { error: "Could not sign the upload." },
+            { status: 500 },
+        );
     }
 }

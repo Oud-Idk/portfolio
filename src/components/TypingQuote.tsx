@@ -32,14 +32,18 @@ export function TypingQuote() {
     return (
         <p className="relative text-lg leading-relaxed text-muted-foreground">
             <span className="sr-only">&quot;{QUOTE}&quot;</span>
-            <span aria-hidden="true" className="invisible motion-reduce:visible">
+            <span
+                aria-hidden="true"
+                className="invisible motion-reduce:visible"
+            >
                 &quot;{QUOTE}&quot;
             </span>
-            <span aria-hidden="true" className="absolute inset-0 motion-reduce:hidden">
+            <span
+                aria-hidden="true"
+                className="absolute inset-0 motion-reduce:hidden"
+            >
                 &quot;{text}
-                <span className="text-foreground -mx-0.75">
-                    |
-                </span>
+                <span className="text-foreground -mx-0.75">|</span>
                 &quot;
             </span>
         </p>

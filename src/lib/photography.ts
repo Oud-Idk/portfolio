@@ -42,9 +42,7 @@ export function toGalleryPhoto(photo: Photo): GalleryPhoto | null {
         alt: photo.alt,
         title: photo.title,
         caption: photo.caption,
-        year: photo.takenAt
-            ? new Date(photo.takenAt).getFullYear()
-            : undefined,
+        year: photo.takenAt ? new Date(photo.takenAt).getFullYear() : undefined,
         tags: photo.tags ?? [],
         featured: Boolean(photo.featured),
         width,

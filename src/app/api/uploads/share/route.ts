@@ -5,7 +5,10 @@ import {
     isAccessConfigured,
     verifyAccessToken,
 } from "@/lib/cloudflare-access";
-import { createFileToken, DEFAULT_FILE_TOKEN_TTL_SECONDS } from "@/lib/file-token";
+import {
+    createFileToken,
+    DEFAULT_FILE_TOKEN_TTL_SECONDS,
+} from "@/lib/file-token";
 import { isS3Configured } from "@/lib/s3";
 
 export const runtime = "nodejs";
@@ -26,18 +29,26 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    const identity = await verifyAccessToken(request.headers.get(ACCESS_JWT_HEADER));
+    const identity = await verifyAccessToken(
+        request.headers.get(ACCESS_JWT_HEADER),
+    );
     if (!identity) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     if (!isS3Configured()) {
-        return NextResponse.json({ error: "Object storage is not configured." }, { status: 503 });
+        return NextResponse.json(
+            { error: "Object storage is not configured." },
+            { status: 503 },
+        );
     }
 
     let body: { key?: unknown; ttlSeconds?: unknown };
     try {
-        body = (await request.json()) as { key?: unknown; ttlSeconds?: unknown };
+        body = (await request.json()) as {
+            key?: unknown;
+            ttlSeconds?: unknown;
+        };
     } catch {
         return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
@@ -54,7 +65,10 @@ export async function POST(request: NextRequest) {
 
     const token = createFileToken(key, ttl);
     if (!token) {
-        return NextResponse.json({ error: "FILE_LINK_SECRET is not set." }, { status: 503 });
+        return NextResponse.json(
+            { error: "FILE_LINK_SECRET is not set." },
+            { status: 503 },
+        );
     }
 
     return NextResponse.json({ url: `/api/files/${key}?token=${token}` });

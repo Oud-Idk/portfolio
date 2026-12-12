@@ -1,8 +1,11 @@
-import languageMap from '../data/language-map.json';
+import languageMap from "../data/language-map.json";
 
 // The JSON is inferred as an object literal with no index signature, so the
 // Record annotations are required to index it with a runtime string.
-const { names, extensions }: {
+const {
+    names,
+    extensions,
+}: {
     names: Record<string, string>;
     extensions: Record<string, string>;
 } = languageMap;

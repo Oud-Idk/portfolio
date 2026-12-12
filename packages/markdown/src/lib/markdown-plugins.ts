@@ -46,15 +46,17 @@ interface DirectiveNode {
 
 const VIDEO_EXTENSION = /\.(?:mp4|webm|ogv|mov|m4v)(?:[?#].*)?$/i;
 
-function videoBodySource(children: DirectiveNode["children"]): string | undefined {
+function videoBodySource(
+    children: DirectiveNode["children"],
+): string | undefined {
     const paragraph = children?.find((child) => child.type === "paragraph");
     for (const child of paragraph?.children ?? []) {
         const candidate =
             child.type === "link" && child.url
                 ? child.url
                 : child.type === "text"
-                    ? child.value?.trim()
-                    : undefined;
+                  ? child.value?.trim()
+                  : undefined;
 
         if (candidate && VIDEO_EXTENSION.test(candidate)) {
             return candidate;
@@ -63,14 +65,18 @@ function videoBodySource(children: DirectiveNode["children"]): string | undefine
     return undefined;
 }
 
-const parseBool = (val: string | null | undefined, fallback: boolean): boolean => {
+const parseBool = (
+    val: string | null | undefined,
+    fallback: boolean,
+): boolean => {
     if (val === undefined || val === null) return fallback;
     return val !== "false";
 };
 
 export const remarkVideo = () => (tree: mdastRoot) => {
     visit(tree, (node) => {
-        if (node.type !== "containerDirective" && node.type !== "leafDirective") return;
+        if (node.type !== "containerDirective" && node.type !== "leafDirective")
+            return;
 
         const directive = node as unknown as DirectiveNode;
         if (directive.name !== "video") return;
@@ -80,7 +86,8 @@ export const remarkVideo = () => (tree: mdastRoot) => {
         if (!src) return;
 
         const classes = ["video-embed"];
-        if (attrs.class) classes.push(...attrs.class.split(" ").filter(Boolean));
+        if (attrs.class)
+            classes.push(...attrs.class.split(" ").filter(Boolean));
 
         const properties: Record<string, unknown> = {
             className: classes,
@@ -90,7 +97,10 @@ export const remarkVideo = () => (tree: mdastRoot) => {
             autoPlay: parseBool(attrs.autoplay ?? attrs.autoPlay, true),
             muted: parseBool(attrs.muted, true),
             loop: parseBool(attrs.loop, true),
-            playsInline: parseBool(attrs.playsinline ?? attrs.playsInline, true),
+            playsInline: parseBool(
+                attrs.playsinline ?? attrs.playsInline,
+                true,
+            ),
             preload: attrs.preload || "metadata",
         };
 
@@ -193,7 +203,9 @@ const rehypeShiki = () =>
     // The sync core highlighter has every method the transformer uses; the
     // bundled `HighlighterGeneric` type only adds language/theme loaders.
     rehypeShikiFromHighlighter(
-        highlighter as unknown as Parameters<typeof rehypeShikiFromHighlighter>[0],
+        highlighter as unknown as Parameters<
+            typeof rehypeShikiFromHighlighter
+        >[0],
         {
             themes: {
                 light: "light-plus",
@@ -224,19 +236,31 @@ const rehypeMarkBlockCode = () => (tree: Root) => {
     });
 };
 
-export const remarkPlugins: PluggableList = [remarkGfm, remarkMath, remarkBreaks, remarkDirective, remarkSideBySide, remarkVideo];
+export const remarkPlugins: PluggableList = [
+    remarkGfm,
+    remarkMath,
+    remarkBreaks,
+    remarkDirective,
+    remarkSideBySide,
+    remarkVideo,
+];
 
 export function hasMath(content: string | undefined | null): boolean {
     return /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/.test(content ?? "");
 }
 
-export function rehypePluginsFor(content: string | undefined | null): PluggableList {
+export function rehypePluginsFor(
+    content: string | undefined | null,
+): PluggableList {
     return [
         rehypeRaw,
         ...(hasMath(content) ? [rehypeKatex] : []),
         rehypeSlug,
         [rehypeAutolinkHeadings],
-        [rehypeExternalLinks, { target: "_blank", rel: ["noopener", "noreferrer"] }],
+        [
+            rehypeExternalLinks,
+            { target: "_blank", rel: ["noopener", "noreferrer"] },
+        ],
         rehypeShiki,
         rehypeMarkBlockCode,
     ];

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist_Mono, Inter } from "next/font/google";
+import { cn } from "cn";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { PrideEasterEgg } from "@/components/PrideEasterEgg";
 import { ReactNode } from "react";
+import { TopGrad } from "@/components/TopGrad";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -64,30 +65,40 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <html
             lang="en"
             suppressHydrationWarning
-            className={cn("h-full", "antialiased", geistMono.variable, "font-sans", inter.variable)}
+            className={cn(
+                "h-full",
+                "antialiased",
+                geistMono.variable,
+                "font-sans",
+                inter.variable,
+            )}
         >
-        <head>
-            <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        </head>
-        <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
-        <ThemeProvider>
-            {children}
-            <PrideEasterEgg />
-        </ThemeProvider>
-        {/*
-         * Cloudflare Web Analytics. If the zone has automatic injection
-         * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
-         * aren't counted twice.
-         */}
-        {cfAnalyticsToken && (
-            <Script
-                id="cf-web-analytics"
-                src="https://static.cloudflareinsights.com/beacon.min.js"
-                data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
-                strategy="afterInteractive"
-            />
-        )}
-        </body>
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+            </head>
+            <body className="min-h-full overflow-x-hidden flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
+                <TopGrad />
+
+                <ThemeProvider>
+                    {children}
+                    <PrideEasterEgg />
+                </ThemeProvider>
+                {/*
+                 * Cloudflare Web Analytics. If the zone has automatic injection
+                 * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
+                 * aren't counted twice.
+                 */}
+                {cfAnalyticsToken && (
+                    <Script
+                        id="cf-web-analytics"
+                        src="https://static.cloudflareinsights.com/beacon.min.js"
+                        data-cf-beacon={JSON.stringify({
+                            token: cfAnalyticsToken,
+                        })}
+                        strategy="afterInteractive"
+                    />
+                )}
+            </body>
         </html>
     );
 }

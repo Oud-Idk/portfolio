@@ -19,7 +19,9 @@ export function isPhotoOrientation(value: unknown): value is PhotoOrientation {
     );
 }
 
-export function photoOrientation(aspectRatio?: number | null): PhotoOrientation {
+export function photoOrientation(
+    aspectRatio?: number | null,
+): PhotoOrientation {
     const ratio =
         aspectRatio && aspectRatio > 0 ? aspectRatio : FALLBACK_ASPECT_RATIO;
 

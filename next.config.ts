@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import bundleAnalyzer from '@next/bundle-analyzer'
+import bundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
     reactCompiler: true,
@@ -14,9 +14,9 @@ const nextConfig: NextConfig = {
         loaderFile: "./src/lib/sanity-image-loader.ts",
         remotePatterns: [
             {
-                protocol: 'https',
-                hostname: 'cdn.sanity.io',
-                pathname: '/**',
+                protocol: "https",
+                hostname: "cdn.sanity.io",
+                pathname: "/**",
             },
         ],
     },
@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
 };
 
 const withAnalyzer = bundleAnalyzer({
-    enabled: process.env.ANALYZE === 'true',
+    enabled: process.env.ANALYZE === "true",
 });
 
 export default withAnalyzer(nextConfig);

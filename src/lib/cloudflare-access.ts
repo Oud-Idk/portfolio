@@ -53,7 +53,10 @@ export function accessLogoutUrl(): string | null {
  * a stray variable in a deployed Worker can never open uploads.
  */
 function devBypass(): boolean {
-    return process.env.NODE_ENV !== "production" && process.env.CF_ACCESS_DEV_BYPASS === "1";
+    return (
+        process.env.NODE_ENV !== "production" &&
+        process.env.CF_ACCESS_DEV_BYPASS === "1"
+    );
 }
 
 let cachedJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
@@ -62,14 +65,18 @@ let cachedDomain: string | null = null;
 function jwksFor(domain: string) {
     if (!cachedJwks || cachedDomain !== domain) {
         // Caches keys in memory and refetches on an unknown `kid`, so rotation works.
-        cachedJwks = createRemoteJWKSet(new URL(`${domain}/cdn-cgi/access/certs`));
+        cachedJwks = createRemoteJWKSet(
+            new URL(`${domain}/cdn-cgi/access/certs`),
+        );
         cachedDomain = domain;
     }
     return cachedJwks;
 }
 
 /** The verified caller behind a request, or null if the token doesn't hold up. */
-export async function verifyAccessToken(token: string | null): Promise<AccessIdentity | null> {
+export async function verifyAccessToken(
+    token: string | null,
+): Promise<AccessIdentity | null> {
     if (devBypass()) return { email: "dev-bypass", subject: null };
 
     const domain = teamDomain();

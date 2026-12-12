@@ -1,20 +1,20 @@
 name: Deploy Studio
 
 on:
-  push:
-    branches: [main]
-    # Only redeploy when the Studio (or its lockfile) changes. The site deploy
-    # workflow stays independent so a docs-only push doesn't rebuild the Studio.
-    paths:
-      - "studio/**"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/studio.yml"
-  workflow_dispatch:
+    push:
+        branches: [main]
+        # Only redeploy when the Studio (or its lockfile) changes. The site deploy
+        # workflow stays independent so a docs-only push doesn't rebuild the Studio.
+        paths:
+            - "studio/**"
+            - "pnpm-lock.yaml"
+            - ".github/workflows/studio.yml"
+    workflow_dispatch:
 
 # Only one Studio rollout at a time; don't cancel one that's already uploading.
 concurrency:
-  group: deploy-studio
-  cancel-in-progress: false
+    group: deploy-studio
+    cancel-in-progress: false
 
 # Required repository secrets:
 #   SANITY_AUTH_TOKEN       deploy-capable CLI token. Run `sanity login`, then
@@ -25,59 +25,59 @@ concurrency:
 #   NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET
 
 jobs:
-  deploy:
-    name: Build & deploy Studio
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    env:
-      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-      SANITY_STUDIO_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
-      SANITY_STUDIO_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
-      SANITY_STUDIO_HOST: ${{ vars.SANITY_STUDIO_HOST }}
-    steps:
-      - uses: actions/checkout@v4
+    deploy:
+        name: Build & deploy Studio
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        env:
+            SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+            SANITY_STUDIO_PROJECT_ID: ${{ vars.NEXT_PUBLIC_SANITY_PROJECT_ID }}
+            SANITY_STUDIO_DATASET: ${{ vars.NEXT_PUBLIC_SANITY_DATASET }}
+            SANITY_STUDIO_HOST: ${{ vars.SANITY_STUDIO_HOST }}
+        steps:
+            - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
-      - name: Typecheck Studio
-        run: pnpm --dir studio exec tsc --noEmit
+            - name: Typecheck Studio
+              run: pnpm --dir studio exec tsc --noEmit
 
-      - name: Check required configuration
-        run: |
-          test -n "$SANITY_AUTH_TOKEN" || { echo "::error::Missing SANITY_AUTH_TOKEN secret"; exit 1; }
-          test -n "$SANITY_STUDIO_PROJECT_ID" || { echo "::error::Missing NEXT_PUBLIC_SANITY_PROJECT_ID variable"; exit 1; }
-          test -n "$SANITY_STUDIO_HOST" || { echo "::error::Missing SANITY_STUDIO_HOST variable"; exit 1; }
+            - name: Check required configuration
+              run: |
+                  test -n "$SANITY_AUTH_TOKEN" || { echo "::error::Missing SANITY_AUTH_TOKEN secret"; exit 1; }
+                  test -n "$SANITY_STUDIO_PROJECT_ID" || { echo "::error::Missing NEXT_PUBLIC_SANITY_PROJECT_ID variable"; exit 1; }
+                  test -n "$SANITY_STUDIO_HOST" || { echo "::error::Missing SANITY_STUDIO_HOST variable"; exit 1; }
 
-      # `--yes` keeps the CLI unattended. The deploy command builds first, so
-      # schema changes (like a newly added `photo` type) always ship.
-      # No `--` before the flags: pnpm 12 forwards it literally, which makes
-      # Sanity treat `--yes` as SOURCEDIR and reject `--url`.
-      - name: Build & deploy
-        run: pnpm --filter @oud-idk/studio run deploy --yes --url "$SANITY_STUDIO_HOST"
+            # `--yes` keeps the CLI unattended. The deploy command builds first, so
+            # schema changes (like a newly added `photo` type) always ship.
+            # No `--` before the flags: pnpm 12 forwards it literally, which makes
+            # Sanity treat `--yes` as SOURCEDIR and reject `--url`.
+            - name: Build & deploy
+              run: pnpm --filter @oud-idk/studio run deploy --yes --url "$SANITY_STUDIO_HOST"
 
-      # `/` redirects to the Sanity Dashboard for direct navigation (CLI v8),
-      # so probe the deployed manifest instead: it only exists once the bundle
-      # on the host has actually been replaced.
-      - name: Verify the deployment
-        run: |
-          url="https://${SANITY_STUDIO_HOST}.sanity.studio/static/create-manifest.json"
-          for i in $(seq 1 12); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)
-            if [ "$code" = "200" ]; then
-              echo "Deployed: $url (200)"
-              exit 0
-            fi
-            echo "Attempt $i: got '$code', retrying..."
-            sleep 10
-          done
-          echo "::error::$url did not return 200"
-          exit 1
+            # `/` redirects to the Sanity Dashboard for direct navigation (CLI v8),
+            # so probe the deployed manifest instead: it only exists once the bundle
+            # on the host has actually been replaced.
+            - name: Verify the deployment
+              run: |
+                  url="https://${SANITY_STUDIO_HOST}.sanity.studio/static/create-manifest.json"
+                  for i in $(seq 1 12); do
+                    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)
+                    if [ "$code" = "200" ]; then
+                      echo "Deployed: $url (200)"
+                      exit 0
+                    fi
+                    echo "Attempt $i: got '$code', retrying..."
+                    sleep 10
+                  done
+                  echo "::error::$url did not return 200"
+                  exit 1

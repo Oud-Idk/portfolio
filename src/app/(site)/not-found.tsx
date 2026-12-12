@@ -13,10 +13,11 @@ export default function NotFound() {
                 </h1>
 
                 <p className="text-muted-foreground">
-                    The link may be broken, or the project may have been unpublished.
+                    The link may be broken, or the project may have been
+                    unpublished.
                 </p>
 
-                <Link href="/" prefetch={false} className={buttonVariants()} >
+                <Link href="/" prefetch={false} className={buttonVariants()}>
                     Back home
                 </Link>
             </main>

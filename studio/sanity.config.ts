@@ -12,8 +12,7 @@ import { photoType } from "./schemaTypes/photoType";
  *
  * Studio no longer ships inside the Next.js Worker: its bundle is by far the
  * largest part of the app, and hosting it at `<project>.sanity.studio` costs
- * nothing. Uploads live at the main site's `/admin/uploads` page instead, so
- * the custom Studio tool isn't wired in (see `tools/uploadsTool.tsx`).
+ * nothing. Uploads live at the main site's `/admin/uploads` page instead.
  */
 export default defineConfig({
     name: "default",

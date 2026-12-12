@@ -3,7 +3,10 @@ import { headers } from "next/headers";
 
 /** Shape of the Workers Rate Limiting binding (`ratelimits` in wrangler.jsonc). */
 interface RateLimitBinding {
-    limit(options: { key: string; delta?: number }): Promise<{ success: boolean }>;
+    limit(options: {
+        key: string;
+        delta?: number;
+    }): Promise<{ success: boolean }>;
 }
 
 declare global {

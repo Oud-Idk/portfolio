@@ -11,7 +11,9 @@ export function ReadingProgress() {
         const update = () => {
             const doc = document.documentElement;
             const scrollable = doc.scrollHeight - doc.clientHeight;
-            setProgress(scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 0);
+            setProgress(
+                scrollable > 0 ? Math.min(1, window.scrollY / scrollable) : 0,
+            );
         };
 
         const onScroll = () => {

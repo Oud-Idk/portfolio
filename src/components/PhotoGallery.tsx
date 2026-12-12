@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
+import { cn } from "cn";
 
 import type { GalleryPhoto } from "@/lib/photography";
 import type {
@@ -13,7 +14,7 @@ import type {
     PhotoTagMode,
 } from "@/lib/photo-filters";
 import type { PhotoFacets } from "@/sanity/lib/queries";
-import { cn } from "@/lib/utils";
+import { usePagination } from "@/lib/usePagination";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Separator } from "./ui/separator";
@@ -43,16 +44,6 @@ interface PhotoFilters {
     sort: PhotoSort;
 }
 
-const DEFAULT_FILTERS: PhotoFilters = {
-    query: "",
-    tags: [],
-    tagMode: "any",
-    orientation: "",
-    featuredOnly: false,
-    year: "",
-    sort: "curated",
-};
-
 /** Stable identity for a filter combination, used to skip duplicate loads. */
 function buildRequestKey(filters: PhotoFilters): string {
     return JSON.stringify([
@@ -64,12 +55,6 @@ function buildRequestKey(filters: PhotoFilters): string {
         filters.year,
         filters.sort,
     ]);
-}
-
-type LoadError = "reset" | "more" | null;
-
-function isAbortError(error: unknown): boolean {
-    return error instanceof DOMException && error.name === "AbortError";
 }
 
 async function fetchPhotos({
@@ -102,11 +87,15 @@ async function fetchPhotos({
         if (tagMode === "all") params.set("match", "all");
     }
 
-    const response = await fetch(`/api/photos?${params.toString()}`, { signal });
-    if (!response.ok) throw new Error(`Photos request failed with ${response.status}`);
+    const response = await fetch(`/api/photos?${params.toString()}`, {
+        signal,
+    });
+    if (!response.ok)
+        throw new Error(`Photos request failed with ${response.status}`);
 
     const data = (await response.json()) as Partial<PhotosResponse>;
-    if (!Array.isArray(data.photos)) throw new Error("Photos response was malformed");
+    if (!Array.isArray(data.photos))
+        throw new Error("Photos response was malformed");
 
     return { photos: data.photos, hasMore: data.hasMore === true };
 }
@@ -133,7 +122,8 @@ function useMasonryColumns() {
         for (const query of queries) query.addEventListener("change", update);
 
         return () => {
-            for (const query of queries) query.removeEventListener("change", update);
+            for (const query of queries)
+                query.removeEventListener("change", update);
         };
     }, []);
 
@@ -160,18 +150,9 @@ export function PhotoGallery({
     const [year, setYear] = useState<number | "">("");
     const [sort, setSort] = useState<PhotoSort>("curated");
 
-    const [photos, setPhotos] = useState(initialPhotos);
-    const [hasMore, setHasMore] = useState(initialHasMore);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<LoadError>(null);
-    const [retryToken, setRetryToken] = useState(0);
     const [ready, setReady] = useState(false);
 
     const columns = useMasonryColumns();
-    const sentinelRef = useRef<HTMLDivElement | null>(null);
-    const controllerRef = useRef<AbortController | null>(null);
-    const generationRef = useRef(0);
-    const loadingRef = useRef(false);
 
     const filters = useMemo<PhotoFilters>(
         () => ({
@@ -183,12 +164,17 @@ export function PhotoGallery({
             year,
             sort,
         }),
-        [activeQuery, selectedTags, tagMode, orientation, featuredOnly, year, sort],
+        [
+            activeQuery,
+            selectedTags,
+            tagMode,
+            orientation,
+            featuredOnly,
+            year,
+            sort,
+        ],
     );
     const requestKey = buildRequestKey(filters);
-    // `null` means nothing usable is loaded for the active filters (e.g. after
-    // a failed request), so the next effect run must fetch instead of skipping.
-    const loadedKeyRef = useRef<string | null>(buildRequestKey(DEFAULT_FILTERS));
 
     const hasActiveFilters =
         selectedTags.length > 0 ||
@@ -206,113 +192,31 @@ export function PhotoGallery({
         return () => window.clearTimeout(timer);
     }, [query]);
 
-    // Load the first page whenever any committed filter changes.
-    useEffect(() => {
-        if (loadedKeyRef.current === requestKey) return;
-
-        const generation = ++generationRef.current;
-        controllerRef.current?.abort();
-        const controller = new AbortController();
-        controllerRef.current = controller;
-
-        loadingRef.current = true;
-        setLoading(true);
-        setError(null);
-
-        fetchPhotos({
-            ...filters,
-            offset: 0,
-            limit: pageSize,
-            signal: controller.signal,
-        })
-            .then((page) => {
-                if (generation !== generationRef.current) return;
-                loadedKeyRef.current = requestKey;
-                setPhotos(page.photos);
-                setHasMore(page.hasMore);
-            })
-            .catch((requestError) => {
-                if (generation !== generationRef.current || isAbortError(requestError)) return;
-                loadedKeyRef.current = null;
-                setPhotos([]);
-                setHasMore(false);
-                setError("reset");
-            })
-            .finally(() => {
-                if (generation !== generationRef.current) return;
-                setLoading(false);
-                loadingRef.current = false;
-            });
-
-        return () => controller.abort();
-    }, [
-        filters,
+    const {
+        items: photos,
+        hasMore,
+        loading,
+        error,
+        retry,
+        loadMore,
+        sentinelRef,
+    } = usePagination<GalleryPhoto>({
+        key: requestKey,
+        initialItems: initialPhotos,
+        initialHasMore,
         pageSize,
-        requestKey,
-        retryToken,
-    ]);
-
-    // Append the next page. Guarded by `loadingRef` so the sentinel, the button,
-    // and an in-flight request can never overlap.
-    const loadMore = useCallback(async () => {
-        if (loadingRef.current || !hasMore || loadedKeyRef.current !== requestKey) return;
-
-        const generation = generationRef.current;
-        const controller = new AbortController();
-        controllerRef.current = controller;
-
-        loadingRef.current = true;
-        setLoading(true);
-        setError(null);
-
-        try {
+        getId: (photo) => photo.id,
+        sentinelRootMargin: "800px 0px",
+        fetchPage: async (offset, limit, signal) => {
             const page = await fetchPhotos({
                 ...filters,
-                offset: photos.length,
-                limit: pageSize,
-                signal: controller.signal,
+                offset,
+                limit,
+                signal,
             });
-            if (generation !== generationRef.current) return;
-            setPhotos((current) => {
-                const seen = new Set(current.map((photo) => photo.id));
-                return [...current, ...page.photos.filter((photo) => !seen.has(photo.id))];
-            });
-            setHasMore(page.hasMore);
-        } catch (requestError) {
-            if (generation === generationRef.current && !isAbortError(requestError)) {
-                setError("more");
-            }
-        } finally {
-            if (generation === generationRef.current) {
-                setLoading(false);
-                loadingRef.current = false;
-            }
-        }
-    }, [
-        requestKey,
-        filters,
-        hasMore,
-        pageSize,
-        photos.length,
-    ]);
-
-    // Trigger the next page when the sentinel approaches the viewport. Pause
-    // automatic retries after a failure; the button stays available.
-    useEffect(() => {
-        const node = sentinelRef.current;
-        if (!node || !hasMore || error === "more") return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((entry) => entry.isIntersecting)) void loadMore();
-            },
-            { rootMargin: "800px 0px" },
-        );
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, [error, hasMore, loadMore]);
-
-    useEffect(() => () => controllerRef.current?.abort(), []);
+            return { items: page.photos, hasMore: page.hasMore };
+        },
+    });
 
     function toggleTag(tag: string) {
         setSelectedTags((current) =>
@@ -338,7 +242,10 @@ export function PhotoGallery({
     const loadingLabel = activeQuery ? "Searching photos…" : "Loading photos…";
 
     return (
-        <section aria-label="Photo gallery" className="flex flex-col gap-6 overflow-visible">
+        <section
+            aria-label="Photo gallery"
+            className="flex flex-col gap-6 overflow-visible"
+        >
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <Input
@@ -351,7 +258,11 @@ export function PhotoGallery({
 
                     <div className="flex items-center gap-2 sm:ml-auto">
                         {hasActiveFilters && (
-                            <Button variant="ghost" size="sm" onClick={clearAll}>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={clearAll}
+                            >
                                 Clear filters
                             </Button>
                         )}
@@ -364,7 +275,9 @@ export function PhotoGallery({
                         <select
                             id="photo-sort"
                             value={sort}
-                            onChange={(event) => setSort(event.target.value as PhotoSort)}
+                            onChange={(event) =>
+                                setSort(event.target.value as PhotoSort)
+                            }
                             className="focus-ring h-8 rounded-md border border-border bg-surface px-2.5 text-sm text-foreground transition-colors hover:bg-surface-elevated"
                         >
                             <option value="curated">
@@ -423,7 +336,9 @@ export function PhotoGallery({
                                                 : "text-muted-foreground hover:text-foreground",
                                         )}
                                     >
-                                        {mode === "any" ? "Any tag" : "All tags"}
+                                        {mode === "any"
+                                            ? "Any tag"
+                                            : "All tags"}
                                     </button>
                                 ))}
                             </div>
@@ -456,7 +371,9 @@ export function PhotoGallery({
                                 active={orientation === facet.orientation}
                                 onClick={() =>
                                     setOrientation((current) =>
-                                        current === facet.orientation ? "" : facet.orientation,
+                                        current === facet.orientation
+                                            ? ""
+                                            : facet.orientation,
                                     )
                                 }
                             />
@@ -471,7 +388,9 @@ export function PhotoGallery({
                                 label="Featured only"
                                 count={facets.featured}
                                 active={featuredOnly}
-                                onClick={() => setFeaturedOnly((current) => !current)}
+                                onClick={() =>
+                                    setFeaturedOnly((current) => !current)
+                                }
                             />
                         )}
 
@@ -493,7 +412,10 @@ export function PhotoGallery({
                                 >
                                     <option value="">All years</option>
                                     {facets.years.map((facet) => (
-                                        <option key={facet.year} value={facet.year}>
+                                        <option
+                                            key={facet.year}
+                                            value={facet.year}
+                                        >
                                             {facet.year} ({facet.count})
                                         </option>
                                     ))}
@@ -513,11 +435,7 @@ export function PhotoGallery({
                     <p className="mx-auto mb-3 max-w-md text-sm leading-relaxed text-muted-foreground">
                         Couldn&apos;t load photos.
                     </p>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setRetryToken((token) => token + 1)}
-                    >
+                    <Button variant="outline" size="sm" onClick={retry}>
                         Try again
                     </Button>
                 </EmptyCard>
