@@ -30,7 +30,7 @@
     --link: oklch(0.53 0.2 264);
     --link-hover: oklch(0.45 0.19 264);
 
-    /* Solid fills (button/badge/avatar) run deeper than --brand and always take a
+    /* Solid fills (button/badge) run deeper than --brand and always take a
      near-white label. A mid-lightness brand tops out around 4.6:1 against
      either white or near-black text, so the fill itself has to move to buy real
      headroom. Measured against --primary-foreground: 6.1:1 light, 4.9:1 dark. */
