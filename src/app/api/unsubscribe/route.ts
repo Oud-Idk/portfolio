@@ -82,16 +82,20 @@ export async function GET(request: NextRequest) {
  * unsubscribe, which providers must issue as POST.
  */
 export async function POST(request: NextRequest) {
-    let token: unknown;
+    // Provider sends the token in the URL, no form. Form POST: token in body.
+    const queryToken = request.nextUrl.searchParams.get("token");
+    let token: unknown = queryToken;
 
-    try {
-        const form = await request.formData();
-        token = form.get("token");
-    } catch {
-        return page(
-            "Invalid request",
-            "This request was missing its unsubscribe token.",
-        );
+    if (!token) {
+        try {
+            const form = await request.formData();
+            token = form.get("token");
+        } catch {
+            return page(
+                "Invalid request",
+                "This request was missing its unsubscribe token.",
+            );
+        }
     }
 
     if (typeof token !== "string" || !token) {
@@ -116,6 +120,8 @@ export async function POST(request: NextRequest) {
         if (error) {
             return page("Unsubscribe failed", FAILED);
         }
+
+        if (queryToken) return new Response(null, { status: 200 });
 
         return page(
             "You've been unsubscribed",
