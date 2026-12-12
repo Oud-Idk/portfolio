@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
       Having second thoughts?
     </p>
 
-    <a href="${siteUrl}/unsubscribe"
+    <a href="{{{RESEND_UNSUBSCRIBE_URL}}}"
        style="display: block;
               background: #141414;
               color: #ff4742;
