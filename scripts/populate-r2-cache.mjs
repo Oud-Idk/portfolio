@@ -52,8 +52,13 @@ function die(message) {
 }
 
 function readJsonc(file) {
-    const source = readFileSync(file, "utf8").replace(
+    const withoutComments = readFileSync(file, "utf8").replace(
         /("(?:[^"\\]|\\.)*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+        (match, string) => string ?? "",
+    );
+    // JSONC allows trailing commas; JSON.parse does not.
+    const source = withoutComments.replace(
+        /("(?:[^"\\]|\\.)*")|,\s*(?=[}\]])/g,
         (match, string) => string ?? "",
     );
     return JSON.parse(source);
