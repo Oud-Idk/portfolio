@@ -37,17 +37,11 @@ export default async function PhotographyPage() {
 
     return (
         <div className="relative min-h-screen text-foreground antialiased overflow-visible">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-0 -z-10
-                    bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--color-brand)_20%,transparent),transparent_44%)]"
-            />
-
             <main className="mx-auto flex flex-col gap-4 overflow-visible">
                 <BackLink href="/">Home</BackLink>
 
                 <header className="flex flex-col gap-4">
-                    <h1 className="max-w-4xl text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">
+                    <h1 className="max-w-4xl text-4xl font-bold sm:text-5xl">
                         Things I pointed a camera at.
                     </h1>
 

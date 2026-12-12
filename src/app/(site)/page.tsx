@@ -40,7 +40,6 @@ The best software doesn’t show off. The best one simply works. Whether that me
 export default async function Home() {
     return (
         <div className="min-h-screen text-foreground antialiased">
-            <div className="pointer-events-none absolute top-0 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 w-full blur-[90px] h-10 bg-primary/40" />
             <main className="mx-auto flex flex-col gap-8">
                 <section className="flex flex-col items-start gap-2">
                     <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">

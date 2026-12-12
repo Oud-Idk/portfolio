@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { PrideEasterEgg } from "@/components/PrideEasterEgg";
 import { ReactNode } from "react";
+import { TopGrad } from "@/components/TopGrad";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -75,7 +76,9 @@ export default function RootLayout({ children }: RootLayoutProps) {
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="min-h-full flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
+            <body className="min-h-full overflow-x-hidden flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
+                <TopGrad />
+
                 <ThemeProvider>
                     {children}
                     <PrideEasterEgg />

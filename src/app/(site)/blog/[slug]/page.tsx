@@ -58,7 +58,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     const stats = post.content ? readingTime(post.content) : null;
 
     return (
-        <div className="min-h-screen bg-background text-foreground antialiased">
+        <div className="min-h-screen text-foreground antialiased">
             <ReadingProgress />
             <main className="mx-auto flex flex-col gap-4">
                 <BackLink href="/blog">All posts</BackLink>

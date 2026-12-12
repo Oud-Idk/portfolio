@@ -84,12 +84,6 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
 
     return (
         <div className="relative min-h-screen text-foreground antialiased">
-            <div
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-0 -z-10
-                    bg-[radial-gradient(circle_at_100%_0%,color-mix(in_srgb,var(--color-brand)_20%,transparent),transparent_44%)]"
-            />
-
             <main className="mx-auto flex flex-col gap-6">
                 <BackLink href="/photography">All photos</BackLink>
 
