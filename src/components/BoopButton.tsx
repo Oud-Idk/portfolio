@@ -126,7 +126,7 @@ export function BoopButton() {
             </button>
             <p
                 aria-live="polite"
-                className="text-center text-sm text-purple-500"
+                className="text-center text-sm text-info"
             >
                 <span
                     className={cn(

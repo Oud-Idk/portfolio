@@ -93,7 +93,7 @@ export default async function ForTheFurriesPage() {
                         <h1 className="text-4xl font-extrabold mb-4 text-blue-500">
                             Oh, hello there!
                         </h1>
-                        <p className="bg-[linear-gradient(90deg,rgba(255,0,0,1)_0%,rgba(255,154,0,1)_10%,rgba(208,222,33,1)_20%,rgba(79,220,74,1)_30%,rgba(63,218,216,1)_40%,rgba(47,201,226,1)_50%,rgba(28,127,238,1)_60%,rgba(95,80,242,1)_70%,rgba(186,80,248,1)_80%,rgba(251,7,217,1)_90%,rgba(255,0,0,1)_100%)] bg-clip-text text-transparent">
+                        <p className="">
                             Wasn&apos;t expecing u here. Anyhow, you discovered
                             the *furry* page! Here, you escape from the
                             minimalism and shits. You know, the{" "}
@@ -106,7 +106,7 @@ export default async function ForTheFurriesPage() {
                             was way too fucking corporate and for the HR, so I
                             made this page for THE FURRIES!!!
                         </p>
-                        <p className="mt-4 text-red-500">
+                        <p className="mt-4 text-danger">
                             Do not accuse me of vibe coding. I will leave out
                             typos and dubious grammar mistakes that an LLM
                             won&quot;t make.
