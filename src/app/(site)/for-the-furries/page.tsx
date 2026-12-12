@@ -166,7 +166,7 @@ export default async function ForTheFurriesPage() {
                 </p>
                 <Projects />
             </div>
-            <Separator/>
+            <Separator />
             <div>
                 <h1 className="text-5xl font-bold text-amber-500 mb-2">
                     Blog Posts

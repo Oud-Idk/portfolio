@@ -80,9 +80,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
                 <TopGrad />
 
                 <ThemeProvider>
-                    <div className="mx-auto max-w-7xl">
-                        {children}
-                    </div>
+                    <div className="mx-auto max-w-7xl">{children}</div>
                     <PrideEasterEgg />
                 </ThemeProvider>
                 {/*
