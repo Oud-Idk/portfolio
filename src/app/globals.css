@@ -23,17 +23,11 @@
     --brand: oklch(0.6 0.2 264);
     --ring: var(--brand);
 
-    /* Brand-coloured *content* on the page — text and thin graphics, never a fill.
-     Sits alongside --foreground / --muted-foreground. Deep in light, light in
-     dark, so links always read against --background.
-     Measured: --link 5.1:1, --link-hover 7.2:1 on background (light). */
+    /* Text and thin graphics only, never a fill. */
     --link: oklch(0.53 0.2 264);
     --link-hover: oklch(0.45 0.19 264);
 
-    /* Solid fills (button/badge) run deeper than --brand and always take a
-     near-white label. A mid-lightness brand tops out around 4.6:1 against
-     either white or near-black text, so the fill itself has to move to buy real
-     headroom. Measured against --primary-foreground: 6.1:1 light, 4.9:1 dark. */
+    /* Deeper than --brand so a white label clears contrast on the fill. */
     --primary: oklch(0.5 0.2 264);
     --primary-hover: oklch(0.44 0.21 264);
     --primary-foreground: oklch(0.99 0 0);
@@ -62,21 +56,13 @@
     --surface-active: oklch(0.32 0 0);
     --overlay: oklch(0 0 0 / 0.7);
 
-    /* WCAG AAA (1.4.6) — every content colour below is ≥7:1 against the
-     lightest standard surface it can sit on (`--surface-elevated`), unless
-     noted. `--muted-foreground` is also used on `--surface-active` (hover
-     fills), so it is measured against that instead, the worst case.
-     Measured: foreground 13.8:1; muted-foreground 7.1:1; link 7.1:1;
-     link-hover 8.4:1; danger 7.1:1; success 7.1:1; warning 8.1:1;
-     info 7.1:1. */
+    /* AAA: content colours are ≥7:1 on --surface-elevated; muted-foreground
+     is measured on --surface-active instead (worst case). */
     --foreground: oklch(0.96 0 0);
     --muted-foreground: oklch(0.813 0 0);
     --border: oklch(0.28 0 0);
     --border-subtle: oklch(0.22 0 0);
-    /* WCAG 1.4.11 (non-text, 3:1): interactive borders and focus indicators
-     use their own tokens rather than the decorative `--border`. Measured:
-     `--input` 5.2:1 on background / 5.0:1 on surface / 3.0:1 against its own
-     30% fill on muted; `--ring` ≥4.1:1 on every surface; focus ring ≥3.6:1. */
+    /* Interactive borders/focus use their own tokens, not decorative --border. */
     --input: oklch(0.62 0 0);
     --focus-ring: oklch(0.68 0.2 264 / 0.9);
 
@@ -85,15 +71,11 @@
     --link: oklch(0.755 0.125 264);
     --link-hover: oklch(0.804 0.098 264);
 
-    /* Fill colour, not text: white label clears AAA at 7.3:1 (hover 8.5:1). */
     --primary: oklch(0.461 0.21 264);
     --primary-hover: oklch(0.427 0.21 264);
     --primary-foreground: oklch(0.99 0 0);
 
-    /* Semantic colours are text/icon tokens; their `*-subtle` siblings are the
-     fills. Measured against their subtle fill: danger 8.9:1, success 7.8:1,
-     info 7.8:1, warning 8.4:1. Because `--danger` is now light, a solid
-     danger fill takes a near-black label (8.6:1), not white. */
+    /* Danger is light in dark mode, so solid fills take a near-black label. */
     --danger: oklch(0.768 0.137 27);
     --danger-hover: oklch(0.808 0.109 27);
     --danger-subtle: oklch(0.15 0.02 27);
@@ -180,7 +162,6 @@
     --color-chart-4: oklch(0.371 0 0);
     --color-chart-5: oklch(0.269 0 0);
 
-    /* dashboard tokens */
     --color-surface: var(--surface);
     --color-surface-muted: var(--surface-muted);
     --color-surface-elevated: var(--surface-elevated);
@@ -233,17 +214,9 @@
     }
 }
 
-/* ---------------------------------------------------------------------------
- * prose overrides — copied from mod-oud/dashboard/src/app/globals.css
- * Required by the markdown system (MarkdownRenderer relies on `prose`).
- * ------------------------------------------------------------------------- */
-
 .prose {
     max-width: none;
 
-    /* Bind every typography-plugin token to the palette above, so prose follows
-     the same semantics as the rest of the app instead of shipping the plugin's
-     blue-tinted grays (#d1d5dc table lines, #4a5565 invert borders). */
     --tw-prose-body: var(--foreground);
     --tw-prose-headings: var(--foreground);
     --tw-prose-lead: var(--muted-foreground);
@@ -262,9 +235,7 @@
     --tw-prose-th-borders: var(--border);
     --tw-prose-td-borders: var(--border-subtle);
 
-    /* The invert set is aliased to the same tokens: our vars already flip under
-     `.dark`, so `dark:prose-invert` becomes a no-op instead of a second
-     palette layered on top. */
+    /* Same tokens as above: vars already flip in .dark, so prose-invert is a no-op. */
     --tw-prose-invert-body: var(--foreground);
     --tw-prose-invert-headings: var(--foreground);
     --tw-prose-invert-lead: var(--muted-foreground);
@@ -315,7 +286,6 @@ blockquote {
     content: normal;
 }
 
-/* Side-by-side images via :::sidebyside directive */
 .sidebyside {
     display: grid;
     grid-template-columns: 1fr;
@@ -340,8 +310,6 @@ blockquote {
     border: 1px solid var(--border);
 }
 
-/* `:::video` directive — same box as `.sidebyside img`, so a GIF converted to
-   mp4/webm sits in the flow exactly where the <img> did. */
 .video-embed {
     display: block;
     width: 100%;
@@ -378,15 +346,11 @@ blockquote {
     }
 }
 
-/* Defer layout/paint for clearly below-the-fold, heavy sections */
 .defer-section {
     content-visibility: auto;
     contain-intrinsic-size: auto 600px;
 }
 
-/* /for-the-furries marquee — the track holds two copies of the list, so
-   translating by -50% loops seamlessly. Decorative copy is aria-hidden;
-   the container carries a static aria-label instead. */
 @keyframes furry-marquee {
     from {
         transform: translateX(0);
@@ -410,8 +374,6 @@ blockquote {
     }
 }
 
-/* PrideEasterEgg bar — animated pride gradient, shown when the visitor
-   types "gay". Scrolls horizontally so the stripes keep moving. */
 @keyframes pride-scroll {
     from {
         background-position-x: 0;
@@ -447,9 +409,6 @@ blockquote {
     }
 }
 
-/* Escalating chaos past level 1: paw-print rain + banner shake. Particles
-   are never spawned for reduced-motion users (see PrideEasterEgg), and the
-   shake is motion-safe-only at the call site. */
 @keyframes pride-fall {
     from {
         transform: translateY(0) rotate(0deg);
@@ -481,8 +440,6 @@ blockquote {
     }
 }
 
-/* Level 2+: rainbow selection + scrollbar. Toggled via the .pride-mode
-   class PrideEasterEgg puts on <html> while active. */
 @keyframes pride-select {
     0% {
         background-color: #e40303;
