@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist_Mono, Inter } from "next/font/google";
+import { cn } from "cn";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { PrideEasterEgg } from "@/components/PrideEasterEgg";
 import { ReactNode } from "react";

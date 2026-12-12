@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 
 const STORAGE_KEY = "furry-boops";
 const CHANGED_EVENT = "furry-boops-changed";

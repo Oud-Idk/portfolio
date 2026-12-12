@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -10,7 +11,6 @@ import { BackLink } from "@/components/BackLink";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { getPhoto, getPhotos, imageUrl } from "@/sanity/lib/queries";
 import { photoDimensions, photoHref } from "@/lib/photography";
-import { cn } from "@/lib/utils";
 
 interface PhotoPageProps {
     params: Promise<{ slug: string }>;

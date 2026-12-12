@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
+import { cn } from "cn";
 
 import type { GalleryPhoto } from "@/lib/photography";
 import type {
@@ -14,7 +15,6 @@ import type {
 } from "@/lib/photo-filters";
 import type { PhotoFacets } from "@/sanity/lib/queries";
 import { usePagination } from "@/lib/usePagination";
-import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Separator } from "./ui/separator";
