@@ -20,9 +20,9 @@ concurrency:
 # Runtime secrets (RESEND_API_KEY, S3_*, CF_ACCESS_*, …) live on the Worker.
 
 jobs:
-    # Gate: nothing builds or deploys until lint + typecheck are green.
+    # Gate: nothing builds or deploys until lint, format, and typecheck are green.
     ci:
-        name: Lint & typecheck
+        name: Lint, format & typecheck
         uses: ./.github/workflows/ci.yml
         permissions:
             contents: read

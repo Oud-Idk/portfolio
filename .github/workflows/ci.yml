@@ -10,7 +10,7 @@ on:
 
 jobs:
     ci:
-        name: Lint & typecheck
+        name: Lint, format & typecheck
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -24,6 +24,11 @@ jobs:
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
+
+            # Fails (exit 1) listing any file Prettier would reformat.
+            # Fix locally with `pnpm format`.
+            - name: Check formatting
+              run: pnpm run format:check
 
             - name: Lint
               run: pnpm lint
