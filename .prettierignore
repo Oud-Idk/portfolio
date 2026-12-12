@@ -10,7 +10,6 @@ dist
 build
 out
 coverage
-.smoke
 
 # lockfiles & generated files
 pnpm-lock.yaml
