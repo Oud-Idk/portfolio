@@ -66,7 +66,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
             lang="en"
             suppressHydrationWarning
             className={cn(
-                "h-full",
+                "h-full overflow-x-clip",
                 "antialiased",
                 geistMono.variable,
                 "font-sans",
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="min-h-full overflow-x-hidden flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
+            <body className="relative min-h-full overflow-x-clip flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground max-w-7xl mx-auto">
                 <TopGrad />
 
                 <ThemeProvider>
