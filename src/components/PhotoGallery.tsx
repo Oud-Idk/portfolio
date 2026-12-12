@@ -2,14 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-    useCallback,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    type ReactNode,
-} from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
 import { Camera, Star } from "lucide-react";
 
@@ -20,6 +13,7 @@ import type {
     PhotoTagMode,
 } from "@/lib/photo-filters";
 import type { PhotoFacets } from "@/sanity/lib/queries";
+import { usePagination } from "@/lib/usePagination";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -50,16 +44,6 @@ interface PhotoFilters {
     sort: PhotoSort;
 }
 
-const DEFAULT_FILTERS: PhotoFilters = {
-    query: "",
-    tags: [],
-    tagMode: "any",
-    orientation: "",
-    featuredOnly: false,
-    year: "",
-    sort: "curated",
-};
-
 /** Stable identity for a filter combination, used to skip duplicate loads. */
 function buildRequestKey(filters: PhotoFilters): string {
     return JSON.stringify([
@@ -71,12 +55,6 @@ function buildRequestKey(filters: PhotoFilters): string {
         filters.year,
         filters.sort,
     ]);
-}
-
-type LoadError = "reset" | "more" | null;
-
-function isAbortError(error: unknown): boolean {
-    return error instanceof DOMException && error.name === "AbortError";
 }
 
 async function fetchPhotos({
@@ -172,18 +150,9 @@ export function PhotoGallery({
     const [year, setYear] = useState<number | "">("");
     const [sort, setSort] = useState<PhotoSort>("curated");
 
-    const [photos, setPhotos] = useState(initialPhotos);
-    const [hasMore, setHasMore] = useState(initialHasMore);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<LoadError>(null);
-    const [retryToken, setRetryToken] = useState(0);
     const [ready, setReady] = useState(false);
 
     const columns = useMasonryColumns();
-    const sentinelRef = useRef<HTMLDivElement | null>(null);
-    const controllerRef = useRef<AbortController | null>(null);
-    const generationRef = useRef(0);
-    const loadingRef = useRef(false);
 
     const filters = useMemo<PhotoFilters>(
         () => ({
@@ -206,11 +175,6 @@ export function PhotoGallery({
         ],
     );
     const requestKey = buildRequestKey(filters);
-    // `null` means nothing usable is loaded for the active filters (e.g. after
-    // a failed request), so the next effect run must fetch instead of skipping.
-    const loadedKeyRef = useRef<string | null>(
-        buildRequestKey(DEFAULT_FILTERS),
-    );
 
     const hasActiveFilters =
         selectedTags.length > 0 ||
@@ -228,118 +192,31 @@ export function PhotoGallery({
         return () => window.clearTimeout(timer);
     }, [query]);
 
-    // Load the first page whenever any committed filter changes.
-    useEffect(() => {
-        if (loadedKeyRef.current === requestKey) return;
-
-        const generation = ++generationRef.current;
-        controllerRef.current?.abort();
-        const controller = new AbortController();
-        controllerRef.current = controller;
-
-        loadingRef.current = true;
-        setLoading(true);
-        setError(null);
-
-        fetchPhotos({
-            ...filters,
-            offset: 0,
-            limit: pageSize,
-            signal: controller.signal,
-        })
-            .then((page) => {
-                if (generation !== generationRef.current) return;
-                loadedKeyRef.current = requestKey;
-                setPhotos(page.photos);
-                setHasMore(page.hasMore);
-            })
-            .catch((requestError) => {
-                if (
-                    generation !== generationRef.current ||
-                    isAbortError(requestError)
-                )
-                    return;
-                loadedKeyRef.current = null;
-                setPhotos([]);
-                setHasMore(false);
-                setError("reset");
-            })
-            .finally(() => {
-                if (generation !== generationRef.current) return;
-                setLoading(false);
-                loadingRef.current = false;
-            });
-
-        return () => controller.abort();
-    }, [filters, pageSize, requestKey, retryToken]);
-
-    // Append the next page. Guarded by `loadingRef` so the sentinel, the button,
-    // and an in-flight request can never overlap.
-    const loadMore = useCallback(async () => {
-        if (
-            loadingRef.current ||
-            !hasMore ||
-            loadedKeyRef.current !== requestKey
-        )
-            return;
-
-        const generation = generationRef.current;
-        const controller = new AbortController();
-        controllerRef.current = controller;
-
-        loadingRef.current = true;
-        setLoading(true);
-        setError(null);
-
-        try {
+    const {
+        items: photos,
+        hasMore,
+        loading,
+        error,
+        retry,
+        loadMore,
+        sentinelRef,
+    } = usePagination<GalleryPhoto>({
+        key: requestKey,
+        initialItems: initialPhotos,
+        initialHasMore,
+        pageSize,
+        getId: (photo) => photo.id,
+        sentinelRootMargin: "800px 0px",
+        fetchPage: async (offset, limit, signal) => {
             const page = await fetchPhotos({
                 ...filters,
-                offset: photos.length,
-                limit: pageSize,
-                signal: controller.signal,
+                offset,
+                limit,
+                signal,
             });
-            if (generation !== generationRef.current) return;
-            setPhotos((current) => {
-                const seen = new Set(current.map((photo) => photo.id));
-                return [
-                    ...current,
-                    ...page.photos.filter((photo) => !seen.has(photo.id)),
-                ];
-            });
-            setHasMore(page.hasMore);
-        } catch (requestError) {
-            if (
-                generation === generationRef.current &&
-                !isAbortError(requestError)
-            ) {
-                setError("more");
-            }
-        } finally {
-            if (generation === generationRef.current) {
-                setLoading(false);
-                loadingRef.current = false;
-            }
-        }
-    }, [requestKey, filters, hasMore, pageSize, photos.length]);
-
-    // Trigger the next page when the sentinel approaches the viewport. Pause
-    // automatic retries after a failure; the button stays available.
-    useEffect(() => {
-        const node = sentinelRef.current;
-        if (!node || !hasMore || error === "more") return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries.some((entry) => entry.isIntersecting))
-                    void loadMore();
-            },
-            { rootMargin: "800px 0px" },
-        );
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, [error, hasMore, loadMore]);
-
-    useEffect(() => () => controllerRef.current?.abort(), []);
+            return { items: page.photos, hasMore: page.hasMore };
+        },
+    });
 
     function toggleTag(tag: string) {
         setSelectedTags((current) =>
@@ -558,11 +435,7 @@ export function PhotoGallery({
                     <p className="mx-auto mb-3 max-w-md text-sm leading-relaxed text-muted-foreground">
                         Couldn&apos;t load photos.
                     </p>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setRetryToken((token) => token + 1)}
-                    >
+                    <Button variant="outline" size="sm" onClick={retry}>
                         Try again
                     </Button>
                 </EmptyCard>
