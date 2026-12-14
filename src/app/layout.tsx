@@ -76,11 +76,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="relative min-h-full overflow-x-clip flex flex-col px-12 py-12 selection:bg-brand/50 selection:text-foreground mx-auto">
+            <body className="relative min-h-full overflow-x-clip flex justify-center px-12 py-12 selection:bg-brand/50 selection:text-foreground mx-auto">
                 <TopGrad />
 
                 <ThemeProvider>
-                    <div className="mx-auto max-w-7xl">{children}</div>
+                    <div className="w-full min-w-0 max-w-7xl">{children}</div>
                     <PrideEasterEgg />
                 </ThemeProvider>
                 {/*
