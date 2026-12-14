@@ -18,7 +18,7 @@ Most web applications are filled with needless complexity and distracting elemen
 `;
 
 const otherContent = `
-### Values
+## Values
 - **Speed & Performance**. A fast website retains more users.
 - **Universal Accessibility**. A great product should be usable by everyone.
 - **Clean, Maintainable Architecture**. I prioritize clear and dependable code over fragile, 'smart' shortcuts.
@@ -40,48 +40,14 @@ The best software doesn’t show off. The best one simply works. Whether that me
 export default async function Home() {
     return (
         <main className="flex flex-col gap-8">
-            <section className="flex flex-col items-start gap-2">
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                    Hi, I&apos;m Dayton Glenn Japaryo.
-                </h1>
-
+            <section className="flex flex-col justify-center text-start items-start gap-4">
+                <h1 className="text-4xl font-bold text-link">Oud / Dayton Glenn Japaryo</h1>
                 <TypingQuote />
-
-                <div className="flex flex-col items-center sm:flex-row sm:items-center sm:w-fit w-full gap-2">
-                    <div className="shrink-0 w-full sm:w-fit flex flex-col gap-2 xs:flex-row sm:flex-row">
-                        <a
-                            href="mailto:dayton@oud-idk.dev"
-                            className={buttonVariants()}
-                        >
-                            Get in touch
-                        </a>
-
-                        <Link
-                            href="/about"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost" })}
-                        >
-                            About me
-                        </Link>
-
-                        <Link
-                            href="/photography"
-                            prefetch={false}
-                            className={buttonVariants({ variant: "ghost" })}
-                        >
-                            Photography
-                        </Link>
-                    </div>
-
-                    {await MarkdownRenderer({
-                        content: "Or email `dayton@oud-idk.dev`",
-                        className: "-my-4 sm:text-left text-center",
-                    })}
-                </div>
                 <Socials />
-            </section>
+                <p>Or email <code className="before:content-['`'] after:content-['`']">dayton@oud-idk.dev</code></p>
 
-            {await MarkdownRenderer({ content: mainContent })}
+                {await MarkdownRenderer({ content: mainContent })}
+            </section>
 
             <Separator />
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import {
     Card,
@@ -11,7 +12,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 
-import type { Project } from "@/sanity/lib/queries";
+import { imageUrl, type Project } from "@/sanity/lib/queries";
 import { ArrowUpRight } from "lucide-react";
 import { MarkdownRenderer } from "@oud-idk/markdown";
 
@@ -50,8 +51,19 @@ export function ProjectCard({
                 <CardDescription>
                     <MarkdownRenderer
                         content={project.summary || "No description provided."}
-                        className="-my-4 text-sm"
+                        className="text-sm"
                     />
+
+                    {project.thumbnail && (
+                        <Image
+                            src={imageUrl(project.thumbnail)}
+                            alt={project.title}
+                            width={1600}
+                            height={988}
+                            priority
+                            className="w-full rounded-xl border border-border"
+                        />
+                    )}
                 </CardDescription>
             </CardHeader>
 

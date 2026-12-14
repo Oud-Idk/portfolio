@@ -8,10 +8,11 @@ import {
 } from "@icons-pack/react-simple-icons";
 import { ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "./ui/button";
+import { cn } from "cn";
 
-export const Socials = () => {
+export const Socials = ({ className }: {className?: string}) => {
     return (
-        <div className="grid grid-cols-3 sm:flex items-center gap-1 *:flex-1 w-full sm:w-fit">
+        <div className={cn("grid grid-cols-3 sm:flex items-center gap-1 *:flex-1 w-full sm:w-fit", className)}>
             <a
                 href="https://github.com/Oud-Idk"
                 target="_blank"

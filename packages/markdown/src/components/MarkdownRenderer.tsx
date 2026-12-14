@@ -88,7 +88,7 @@ const markdownComponents: Components & Record<string, React.ElementType> = {
     },
     p({ children }) {
         return (
-            <p className="mb-4 leading-relaxed text-foreground">{children}</p>
+            <p className="text-foreground">{children}</p>
         );
     },
     code(
@@ -241,13 +241,12 @@ export async function MarkdownRenderer({
             <div
                 className={`
                 prose dark:prose-invert max-w-none w-full wrap-break-word
-                prose-headings:scroll-mt-24
-                prose-headings:text-foreground prose-headings:font-semibold prose-headings:tracking-tight prose-h1:mt-8
-                prose-h2:text-xl prose-h2:mb-3 prose-li:my-0
-                prose-blockquote:border-l-brand prose-blockquote:py-0.5 prose-blockquote:px-4 prose-blockquote:rounded-r-xl prose-blockquote:not-italic
+                prose-headings:scroll-mt-24 prose-headings:mb-4 prose-headings:mt-6 prose-p:my-0
+                prose-headings:text-foreground prose-headings:font-semibold prose-headings:tracking-tight
+                prose-h2:text-3xl prose-li:my-0
                 prose-pre:bg-surface
                 prose-img:rounded-xl prose-img:border prose-img:border-border
-                ${className ?? ""} 
+                ${className ?? ""}
             `}
             >
                 {body}

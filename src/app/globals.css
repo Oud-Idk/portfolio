@@ -256,7 +256,8 @@
 }
 
 .prose :where(p):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-    margin: 1rem 0;
+    margin: 0;
+    margin-bottom: 1rem;
 }
 
 .prose pre {

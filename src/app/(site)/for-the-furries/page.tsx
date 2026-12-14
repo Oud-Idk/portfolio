@@ -105,11 +105,6 @@ export default async function ForTheFurriesPage() {
                         was way too fucking corporate and for the HR, so I made
                         this page for THE FURRIES!!!
                     </p>
-                    <p className="mt-4 text-danger">
-                        Do not accuse me of vibe coding. I will leave out typos
-                        and dubious grammar mistakes that an LLM won&quot;t
-                        make.
-                    </p>
                 </div>
                 <Image
                     src="/chonky-boi.png"

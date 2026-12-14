@@ -361,9 +361,9 @@ function UploadRow({ item, copied, onCopy, onShare }: UploadRowProps) {
                                         src={item.result.publicUrl}
                                         width={1600}
                                         height={900}
+                                        autoPlay
                                         muted
                                         loop
-                                        autoPlay
                                         playsInline
                                     />
                                 ) : (

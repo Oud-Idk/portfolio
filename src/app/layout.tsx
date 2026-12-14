@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/context/ThemeProvider";
 import { PrideEasterEgg } from "@/components/PrideEasterEgg";
 import { ReactNode } from "react";
 import { TopGrad } from "@/components/TopGrad";
+import { Header } from "@/components/Header";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -76,13 +77,20 @@ export default function RootLayout({ children }: RootLayoutProps) {
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="relative min-h-full overflow-x-clip flex justify-center px-12 py-12 selection:bg-brand/50 selection:text-foreground mx-auto">
-                <TopGrad />
+            <body className="flex flex-col min-h-dvh">
+                <header className="sticky top-0 z-50 border-b border-border/40">
+                    <Header />
+                </header>
 
-                <ThemeProvider>
-                    <div className="w-full min-w-0 max-w-7xl">{children}</div>
-                    <PrideEasterEgg />
-                </ThemeProvider>
+                <main className="relative flex-1 px-12 py-12 selection:bg-brand/50 selection:text-foreground mx-auto w-full">
+                    <TopGrad />
+                    <ThemeProvider>
+                        <div className="w-full min-w-0 max-w-7xl mx-auto">{children}</div>
+                        <PrideEasterEgg />
+                    </ThemeProvider>
+                </main>
+
+
                 {/*
                  * Cloudflare Web Analytics. If the zone has automatic injection
                  * enabled, leave NEXT_PUBLIC_CF_ANALYTICS_TOKEN unset so page views
