@@ -31,10 +31,12 @@ export const Header = () => {
                     ))}
                 </div>
 
-                <a href="mailto:dayton@oud-idk.dev" className={buttonVariants()}>
+                <a
+                    href="mailto:dayton@oud-idk.dev"
+                    className={buttonVariants()}
+                >
                     Get in touch
                 </a>
-
             </nav>
             <p className="font-bold text-2xl hidden lg:block shrink-0">
                 Oud / Dayton Glenn Japaryo

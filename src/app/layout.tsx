@@ -85,11 +85,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
                 <main className="relative flex-1 px-12 py-12 selection:bg-brand/50 selection:text-foreground mx-auto w-full">
                     <TopGrad />
                     <ThemeProvider>
-                        <div className="w-full min-w-0 max-w-7xl mx-auto">{children}</div>
+                        <div className="w-full min-w-0 max-w-7xl mx-auto">
+                            {children}
+                        </div>
                         <PrideEasterEgg />
                     </ThemeProvider>
                 </main>
-
 
                 {/*
                  * Cloudflare Web Analytics. If the zone has automatic injection

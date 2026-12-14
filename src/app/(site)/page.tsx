@@ -41,10 +41,17 @@ export default async function Home() {
     return (
         <main className="flex flex-col gap-8">
             <section className="flex flex-col justify-center text-start items-start gap-4">
-                <h1 className="text-4xl font-bold text-link">Oud / Dayton Glenn Japaryo</h1>
+                <h1 className="text-4xl font-bold text-link">
+                    Oud / Dayton Glenn Japaryo
+                </h1>
                 <TypingQuote />
                 <Socials />
-                <p>Or email <code className="before:content-['`'] after:content-['`']">dayton@oud-idk.dev</code></p>
+                <p>
+                    Or email{" "}
+                    <code className="before:content-['`'] after:content-['`']">
+                        dayton@oud-idk.dev
+                    </code>
+                </p>
 
                 {await MarkdownRenderer({ content: mainContent })}
             </section>

@@ -87,9 +87,7 @@ const markdownComponents: Components & Record<string, React.ElementType> = {
         return <hr className="my-8 border-border" />;
     },
     p({ children }) {
-        return (
-            <p className="text-foreground">{children}</p>
-        );
+        return <p className="text-foreground">{children}</p>;
     },
     code(
         raw: React.ComponentProps<"code"> & {
