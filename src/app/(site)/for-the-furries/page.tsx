@@ -7,12 +7,10 @@ import {
     BrushIcon,
     CameraIcon,
     Gamepad2Icon,
-    KeyboardIcon,
     TerminalIcon,
 } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { BoopButton } from "@/components/BoopButton";
-import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Projects } from "@/components/Projects";
 import { BlogPosts } from "@/components/BlogPosts";
@@ -66,12 +64,6 @@ const CARDS = [
         title: "Gamer",
         description:
             "I play games until 3 Am, completely blowing away the lights off time lmao, using my hotspot because dorm turn off wifi at midnight. Rocket League at most, other days.... casualties unknown. Thaz a furry game.",
-    },
-    {
-        icon: KeyboardIcon,
-        title: "Mechanical Keyboard Collection",
-        description:
-            "I collect mechanical keyboards. Right now, it's an unfortunate one, but it's a Keychron V6 Max with them banana switches. The pressure profile is MMMMMM and the sound is satisfying.",
     },
     {
         icon: BikeIcon,
@@ -131,23 +123,27 @@ export default async function ForTheFurriesPage() {
                     zero-cost abstractions.
                 </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-4">
                 {CARDS.map((c) => {
                     const Icon = c.icon;
                     return (
-                        <Card
+                        <ul
                             key={c.title}
-                            className="p-4 px-5 gap-2 hover:-translate-y-1 transition-all duration-300 ease-out motion-reduce:hover:scale-100
-                            border-border hover:border-foreground/20 motion-reduce:hover:border-border border-2"
+                            className="list-disc pl-10 marker:text-3xl"
                         >
-                            <div className="flex flex-col sm:flex-row gap-4 items-center">
-                                <Icon className="text-amber-500" size={32} />
-                                <h1 className="font-bold text-2xl text-amber-500">
-                                    {c.title}
-                                </h1>
-                            </div>
-                            <p>{c.description}</p>
-                        </Card>
+                            <li>
+                                <div className="flex flex-col sm:flex-row gap-4 items-center">
+                                    <Icon
+                                        className="text-amber-500"
+                                        size={32}
+                                    />
+                                    <h1 className="font-bold text-2xl text-amber-500">
+                                        {c.title}
+                                    </h1>
+                                </div>
+                                <p>{c.description}</p>
+                            </li>
+                        </ul>
                     );
                 })}
             </div>

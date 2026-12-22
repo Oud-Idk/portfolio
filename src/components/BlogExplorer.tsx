@@ -114,7 +114,7 @@ export function BlogExplorer({
                 </p>
             ) : (
                 <>
-                    <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+                    <div>
                         {posts.map((post, index) => (
                             <BlogCard
                                 key={post._id}

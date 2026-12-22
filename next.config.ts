@@ -3,8 +3,10 @@ import bundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
     reactCompiler: true,
+    agentRules: false,
     experimental: {
         inlineCss: true,
+        agentUpgrade: false,
     },
     images: {
         // Sanity's CDN already resizes and negotiates modern formats. Use a

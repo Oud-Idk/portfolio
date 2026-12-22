@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -68,15 +67,11 @@ export function ProjectCard({
             </CardHeader>
 
             <CardContent>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                     {project.tags?.map((tag) => (
-                        <Badge
-                            key={tag}
-                            variant="secondary"
-                            className="text-xs font-normal"
-                        >
+                        <p key={tag} className="text-sm font-normal">
                             {tag}
-                        </Badge>
+                        </p>
                     ))}
                 </div>
             </CardContent>

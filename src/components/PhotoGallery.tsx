@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MasonryGrid } from "@egjs/react-grid";
-import { Camera, Star } from "lucide-react";
+import { Camera } from "lucide-react";
 import { cn } from "cn";
 
 import type { GalleryPhoto } from "@/lib/photography";
@@ -479,7 +479,7 @@ export function PhotoGallery({
                                     animationDelay: `${150 + Math.min(index, 8) * 75}ms`,
                                 }}
                                 className={cn(
-                                    "group block focus-ring w-full rounded-2xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
+                                    "group block focus-ring w-full rounded-3xl bg-surface p-2.5 pb-3 border-3 border-border transition duration-300 ease-out",
                                     "hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:border-foreground",
                                     "motion-reduce:hover:border-border hover:shadow-foreground",
                                     "hover:shadow-[0px_0px_34px_-15px_rgba(0,0,0,0.1)] motion-reduce:hover:shadow-md motion-reduce:hover:shadow-background",
@@ -502,12 +502,8 @@ export function PhotoGallery({
                                     />
 
                                     {photo.featured && (
-                                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em]">
-                                            <Star
-                                                aria-hidden="true"
-                                                className="size-3 fill-current"
-                                            />
-                                            featured
+                                        <span className="absolute top-2 left-2 inline-flex items-center bg-surface/80 border-border border-2 py-0.5 px-2 rounded-lg">
+                                            Featured
                                         </span>
                                     )}
                                 </div>

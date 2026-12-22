@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "cn";
 
 import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { BackLink } from "@/components/BackLink";
 import { PhotographyFooter } from "@/components/PhotographyFooter";
 import { getPhoto, getPhotos, imageUrl } from "@/sanity/lib/queries";
@@ -86,38 +85,36 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
         <main className="flex flex-col gap-6">
             <BackLink href="/photography">All photos</BackLink>
 
-            <header className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h1 className="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+            <header className="flex flex-col gap-2">
+                <div className="flex flex-wrap flex-col items-baseline justify-between">
+                    <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
                         {photo.title}
                     </h1>
-                    {takenAt && (
-                        <time
-                            dateTime={photo.takenAt}
-                            className="shrink-0 font-mono text-sm text-muted-foreground"
-                        >
-                            {takenAt.toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                            })}
-                        </time>
-                    )}
+                    <div className="flex flex-row gap-3">
+                        {takenAt && (
+                            <time
+                                dateTime={photo.takenAt}
+                                className="shrink-0 text-muted-foreground"
+                            >
+                                {takenAt.toLocaleDateString("en-US", {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                })}
+                            </time>
+                        )}
+                        {photo.featured && (
+                            <>
+                                <p className="font-black">·</p>
+                                <p className="text">Featured</p>
+                            </>
+                        )}
+                    </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    {photo.featured && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#201c17] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-background">
-                            <Star
-                                aria-hidden="true"
-                                className="size-3 fill-current"
-                            />
-                            featured
-                        </span>
-                    )}
-
                     {photo.tags && photo.tags.length > 0 && (
-                        <ul className="flex flex-wrap gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+                        <ul className="flex flex-wrap gap-x-2 gap-y-1 font-mono">
                             {photo.tags.map((tag) => (
                                 <li key={tag}>#{tag}</li>
                             ))}
@@ -134,7 +131,11 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
                     height={height}
                     priority
                     sizes="(min-width: 1024px) 90vw, 100vw"
-                    className="mx-auto h-auto max-h-[70vh] w-auto max-w-full rounded-2xl border-3 border-border bg-surface object-contain shadow-md shadow-background"
+                    className={cn(
+                        "mx-auto h-auto max-h-[70vh] w-auto max-w-full rounded-2xl",
+                        "border-3 border-border bg-surface object-contain",
+                        "shadow-md shadow-background",
+                    )}
                 />
 
                 {photo.caption && (
@@ -149,8 +150,6 @@ export default async function PhotoPage({ params }: PhotoPageProps) {
                     {photo.description}
                 </p>
             )}
-
-            <Separator className="mt-2" />
 
             <nav
                 aria-label="Photo navigation"
